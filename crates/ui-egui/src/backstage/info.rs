@@ -215,8 +215,8 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
         Stack::new().wrap_width(WrapWidth::Column).show(ui, |ui, _| {
             Text::new(tl!("Product Information")).role(TypeRole::Heading).show(ui);
             Row::new().show(ui, |ui, _| {
-                Picture::svg(tl!("DeckCraft"), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")).show(ui);
-                Text::styled(vec![Span::new(tl!("DeckCraft")).strong()]).role(TypeRole::Display).show(ui);
+                Picture::svg(tl!("PrezoP"), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")).show(ui);
+                Text::styled(vec![Span::new(tl!("PrezoP")).strong()]).role(TypeRole::Display).show(ui);
             });
             Text::new(crate::dialogs::version_line()).shade(Shade::Muted).show(ui);
             Text::new(tl!("Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.")).shade(Shade::Muted).show(ui);

@@ -1,7 +1,7 @@
 {
   "id": "deckcraft",
-  "name": "DeckCraft",
-  "upgradeCode": "6F9C69E7-7825-40D2-BF26-C274DA676425",
+  "name": "PrezoP",
+  "upgradeCode": "1A25B4A1-5B21-4729-A103-B923C62AD566",
   "sources": [
     "deckcraft.wxs"
   ],
@@ -12,67 +12,67 @@
   ],
   "payloads": [
     "NOTICE",
-    "deckcraft-cli.exe",
-    "deckcraft.exe"
+    "prezop-cli.exe",
+    "prezop.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe",
+      "Software\\Classes\\Applications\\prezop.exe",
       "FriendlyAppName",
-      "DeckCraft"
+      "PrezoP"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\shell\\open\\command",
+      "Software\\Classes\\Applications\\prezop.exe\\shell\\open\\command",
       "",
       "\"[#DeckcraftExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\prezop.exe\\SupportedTypes",
       ".deckcraft",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\prezop.exe\\SupportedTypes",
       ".pptx",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\prezop.exe\\SupportedTypes",
       ".potx",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\prezop.exe\\SupportedTypes",
       ".ppsx",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.pptx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "Pre3.PrezoP.Presentation",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.potx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "Pre3.PrezoP.Presentation",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.ppsx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "Pre3.PrezoP.Presentation",
       ""
     ],
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\deckcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\prezop.exe",
       "",
       "[#DeckcraftExe]"
     ]

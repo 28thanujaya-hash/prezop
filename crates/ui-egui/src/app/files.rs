@@ -102,7 +102,7 @@ fn open_request(purpose: &str) -> PickRequest {
         "theme" => request.filter("Themes and presentations", &["thmx", "pptx", "potx", "ppsx"]).filter("Office Theme", &["thmx"]),
         _ => request
             .filter("Presentations", &["deckcraft", "pptx", "potx", "ppsx", "ppt", "pot", "pps"])
-            .filter("DeckCraft", &["deckcraft"])
+            .filter("PrezoP", &["deckcraft"])
             .filter("PowerPoint", &["pptx", "potx", "ppsx"])
             .filter("PowerPoint 97-2003", &["ppt", "pot", "pps"])
             .filter("Outline", &["txt", "md", "rtf"]),

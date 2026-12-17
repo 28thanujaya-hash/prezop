@@ -4,8 +4,8 @@
 //! In order:
 //! 1. A selected Nightly profile root ([`crate::launch_profile`]): everything lives under it, and
 //!    nothing is read from or written to a stable folder.
-//! 2. The platform convention: macOS `~/Library/Application Support/DeckCraft`, Windows
-//!    `%APPDATA%\DeckCraft`, Linux `$XDG_CONFIG_HOME/deckcraft` or `~/.config/deckcraft`.
+//! 2. The platform convention: macOS `~/Library/Application Support/Pre3/PrezoP`, Windows
+//!    `%APPDATA%\Pre3\PrezoP`, Linux `$XDG_CONFIG_HOME/pre3/prezop` or `~/.config/pre3/prezop`.
 //!
 //! DeckCraft has no portable mode and no `DECKCRAFT_CONFIG_DIR` override, so the stable resolution
 //! is exactly the one `main.rs` used before the Nightly channel; the `craft-nightly` fence
@@ -91,11 +91,11 @@ mod tests {
         let env = env(&[("HOME", home), ("APPDATA", r"C:\Users\me\AppData\Roaming"), ("XDG_CONFIG_HOME", "/xdg/config")]);
         let dir = platform_dir(|k| env.get(k).cloned()).expect("a platform directory");
         if cfg!(target_os = "macos") {
-            assert_eq!(dir, PathBuf::from(home).join("Library/Application Support/DeckCraft"));
+            assert_eq!(dir, PathBuf::from(home).join("Library/Application Support/Pre3/PrezoP"));
         } else if cfg!(windows) {
-            assert_eq!(dir, PathBuf::from(r"C:\Users\me\AppData\Roaming").join("DeckCraft"));
+            assert_eq!(dir, PathBuf::from(r"C:\Users\me\AppData\Roaming").join("Pre3").join("PrezoP"));
         } else {
-            assert_eq!(dir, PathBuf::from("/xdg/config").join("deckcraft"));
+            assert_eq!(dir, PathBuf::from("/xdg/config").join("pre3").join("prezop"));
         }
     }
 

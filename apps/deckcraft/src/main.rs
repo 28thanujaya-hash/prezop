@@ -134,7 +134,7 @@ fn agents_link(ctx: &egui::Context, dir: std::path::PathBuf, control: bool, laun
     let save: SaveFn = Box::new(move |settings| {
         write_agent_settings(&save_dir, settings).map_err(|e| format!("couldn't save the agent settings in {}: {e}", save_dir.display()))
     });
-    let version = format!("DeckCraft {}", deckcraft_ui_egui::flavor::version());
+    let version = format!("PrezoP {}", deckcraft_ui_egui::flavor::version());
     let agents = Agents::new(Some(dir.clone()), version, switch, agent_settings::read_settings(&dir), save);
     if control { agents.launched_with_control(launched.map(|l| l.addr.port())) } else { agents }
 }
@@ -236,7 +236,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         && argv.first().is_some_and(|arg| arg == "--version" || arg == "-V")
     {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "DeckCraft {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
+        let _ = writeln!(std::io::stdout(), "PrezoP {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
         return None;
     }
     let early = launch_profile::prepare(build_flavor::COMPILED, argv).unwrap_or_else(|error| {
@@ -247,7 +247,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // [--] --version`: answered before process identity, IPC or any window.
     if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 && early.is_version_query() {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "DeckCraft {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
+        let _ = writeln!(std::io::stdout(), "PrezoP {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
         return None;
     }
     if let Err(error) = initialize_nightly_process_identity() {
@@ -294,7 +294,7 @@ fn report_launch_profile_error(error: &str) {
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("DeckCraft Nightly")
+            .set_title("PrezoP Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -420,7 +420,7 @@ fn main() -> eframe::Result {
         }
         Startup::Run { control, files, sample, show } => (control, files, sample, show),
     };
-    log::info!("DeckCraft {} ({} {})", deckcraft_ui_egui::flavor::version(), std::env::consts::OS, std::env::consts::ARCH);
+    log::info!("PrezoP {} ({} {})", deckcraft_ui_egui::flavor::version(), std::env::consts::OS, std::env::consts::ARCH);
 
     // The log file lives under the settings directory; opened after the arguments, so `--help` and
     // `--version` leave no file behind. Records logged until now are written to it first.
@@ -443,7 +443,7 @@ fn main() -> eframe::Result {
         display::Choice::None => {
             // winit's own error says little to someone who started DeckCraft from a console.
             log::error!("no display: DISPLAY and WAYLAND_DISPLAY are not set");
-            eprintln!("DeckCraft needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
+            eprintln!("PrezoP needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
             Backend::from_env()
         }
     };
@@ -543,7 +543,7 @@ fn main() -> eframe::Result {
             }
             if !nightly {
                 // Nightly is managed by ArtCraft Launcher: no self-update prompt or stable feed.
-                app.enable_update_checks();
+                // Pre3: no update checks; they would offer the original DeckCraft.
             }
             // Finder can't make an app the default for a file type while it runs from a disk image
             // or a quarantine location (#1305). A standing notice, not a status message: opening
