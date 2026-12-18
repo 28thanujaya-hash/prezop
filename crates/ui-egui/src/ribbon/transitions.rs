@@ -156,6 +156,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("apply", "Apply To All", Icon::ApplyToAll.id().into()), |ui| {
         Button::command("transition.applyAll").label(tl!("Apply\nTo All")).icon(Icon::ApplyToAll.id()).arrangement(Arrangement::Stacked).show(ui);
     });
+    super::missing::transitions(app, row);
 }
 
 /// The Timing group's labelled Duration field, On Mouse Click, and the After check box with its field, over the
@@ -198,7 +199,6 @@ fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Transit
             let _ = app.run("transition.timing", json!({"after": (seconds * 1000.0).round() as u64}));
         }
     });
-    super::missing::transitions(app, row);
 }
 
 fn paint_transition_tile(cx: &ContentPainterCx<'_>, r: Rect, id: &str) {
