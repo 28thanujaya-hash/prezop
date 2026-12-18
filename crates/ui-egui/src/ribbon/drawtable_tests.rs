@@ -66,7 +66,7 @@ fn draw_a_table_split_it_and_erase_the_border() {
     h.state_mut().session.execute("edit.select", &json!({"ids": ids})).unwrap();
     h.state_mut().ui.tab = "Table Design".into();
     h.run_steps(3);
-    h.get_by_label("Table Eraser").click();
+    h.get_by_label("Eraser").click();
     h.run_steps(2);
     h.hover_at(at(350.0, 250.0));
     h.run_steps(1);
@@ -98,8 +98,8 @@ fn ribbon_inserts_columns_on_either_side_without_growing_the_table() {
         assert_eq!(before.cols, [110.0, 190.0]);
         assert_eq!(frame_before.w, 300.0);
 
-        let stacked_label = format!("Insert\n{direction}");
-        let plain_label = format!("Insert {direction}");
+        let stacked_label = format!("Insert Column\n{direction}");
+        let plain_label = format!("Insert Column {direction}");
         h.query_by_role_and_label(Role::Button, &stacked_label).unwrap_or_else(|| h.get_by_role_and_label(Role::Button, &plain_label)).click();
         h.run_steps(3);
 

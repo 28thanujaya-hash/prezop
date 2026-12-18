@@ -88,13 +88,13 @@ fn the_ribbon_size_boxes_show_and_take_centimetres() {
     let mut h = app_with_shape(Unit::Centimeters);
     h.state_mut().ui.tab = "Shape Format".into();
     h.run_steps(3);
-    for (name, value) in [("Height", 3.81), ("Width", 5.08)] {
+    for (name, value) in [("Shape Height", 3.81), ("Shape Width", 5.08)] {
         let shown = h.get_by_role_and_label(Role::SpinButton, name).value().unwrap();
         assert!(shown.ends_with("cm"), "{name}: {shown}");
         assert!((shown_number(&h, name) - value).abs() < 1e-6);
     }
     let before = selected_xfrm(h.state());
-    type_into(&mut h, "Height", "1.27");
+    type_into(&mut h, "Shape Height", "1.27");
     let x = selected_xfrm(h.state());
     assert!((x.h - 36.0).abs() < 1e-6, "{x:?}");
     assert_eq!(x.w, before.w);

@@ -204,6 +204,23 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .to_string();
         // Start, Duration and Delay stand in three rows, as the old ribbon stacked them.
         Stack::new().show(ui, |ui, _| timing(app, ui, cur.as_ref(), &starts, &start));
+        let index = app.session.active().and_then(|doc| {
+            let id = *doc.selection.shapes.first()?;
+            doc.current_slide()?.animations.iter().position(|anim| anim.shape == id)
+        });
+        let count = app.session.active().and_then(|doc| doc.current_slide()).map(|slide| slide.animations.len()).unwrap_or(0);
+        Stack::new().show(ui, |ui, _| {
+            let earlier = index.unwrap_or(0).saturating_sub(1);
+            let later = index.map(|i| i + 1).unwrap_or(0);
+            Button::command(CommandRef::with_params("animation.move", json!({"index": index.unwrap_or(0), "to": earlier})))
+                .label(tl!("Move Earlier"))
+                .enabled(index.is_some_and(|i| i > 0))
+                .show(ui);
+            Button::command(CommandRef::with_params("animation.move", json!({"index": index.unwrap_or(0), "to": later})))
+                .label(tl!("Move Later"))
+                .enabled(index.is_some_and(|i| i + 1 < count))
+                .show(ui);
+        });
     });
 }
 
@@ -216,8 +233,8 @@ fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Animati
         let _ = app.run("animation.timing", json!({"start": start}));
     }
     for (label, key, seconds) in [
-        ("Duration", "duration", cur.map(|c| c.duration_ms as f64 / 1000.0).unwrap_or(0.5)),
-        ("Delay", "delay", cur.map(|c| c.delay_ms as f64 / 1000.0).unwrap_or(0.0)),
+        ("Animation Duration", "duration", cur.map(|c| c.duration_ms as f64 / 1000.0).unwrap_or(0.5)),
+        ("Animation Delay", "delay", cur.map(|c| c.delay_ms as f64 / 1000.0).unwrap_or(0.0)),
     ] {
         // `key` keeps the field's identity; only the caption follows the language.
         let label = tl!(label);

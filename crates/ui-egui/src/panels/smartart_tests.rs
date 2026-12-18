@@ -105,7 +105,7 @@ fn home_convert_to_smartart_gallery_converts_the_text() {
     s.execute("insert.textBox", &json!({"text": "Goals\nRevenue\nGrowth"})).unwrap();
     let mut h = harness_with(s, Services::default(), Harness::builder().with_size(egui::vec2(1600.0, 900.0)).with_step_dt(1.0 / 60.0), |_| {});
     h.run_steps(3);
-    h.get_by_label("Convert to Diagram").click();
+    h.get_by_label("Convert to SmartArt").click();
     h.run_steps(3);
     let layout = deckcraft_engine::cmd::smartart::LAYOUTS.iter().find(|(kind, _)| *kind == "blockList").unwrap();
     h.get_by_role_and_label(egui::accesskit::Role::ListItem, layout.1).click();

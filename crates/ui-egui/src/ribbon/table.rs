@@ -10,13 +10,16 @@ use craft::ui::choice::Checkbox;
 use craft::ui::contract::{Bind, BodyCx, Entry, Props as _, Show as _, ShowContainer as _, Trigger};
 use craft::ui::controls::disclosure::DisclosureGlyph;
 use craft::ui::display::Divider;
+use craft::ui::form::Field;
 use craft::ui::layout_components::{Row, Stack};
 use craft::ui::list::{ThumbAspect, ThumbSize};
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::primitives::{ContentPainterCx, DataWidth, IconMark, IconSpec, PaintShape};
 use craft::ui::runtime::access::PopupKind;
 use craft::ui::runtime::commands::CommandRef;
+use craft::ui::runtime::env::{LengthUnits, UnitKind};
 use craft::ui::style::DataColor;
+use craft::ui::text::{NumberField, StepArrows};
 use craft::ui::tile_grid::{ColumnRule, TileGrid};
 use deckcraft_model::{ColorRef, ShapeKind};
 use egui::{Color32, CornerRadius, Rect, pos2, vec2};
@@ -188,8 +191,21 @@ pub(super) fn draw_borders() -> [(Icon, &'static str, deckcraft_engine::ToolKind
     use deckcraft_engine::tools::{DRAW_TABLE, TABLE_ERASER};
     [
         (Icon::Pencil, "Draw Table", ToolKind::Shape { preset: DRAW_TABLE.into() }),
-        (Icon::Eraser, "Table Eraser", ToolKind::Shape { preset: TABLE_ERASER.into() }),
+        (Icon::Eraser, "Eraser", ToolKind::Shape { preset: TABLE_ERASER.into() }),
     ]
+}
+
+/// The selected table's cell, or the first cell, with that row's height and that column's width.
+fn selected_table_cell(app: &SlideApp) -> Option<(usize, usize, f64, f64)> {
+    let doc = app.session.active()?;
+    let cell = doc.selection.text.as_ref().and_then(|text| text.cell).or_else(|| doc.selection.cells.map(|cells| cells.1));
+    let row = cell.map(|cell| cell.0).unwrap_or(0);
+    let col = cell.map(|cell| cell.1).unwrap_or(0);
+    let shape = doc.selected_shapes().into_iter().find(|shape| matches!(shape.kind, ShapeKind::Table(_)))?;
+    let ShapeKind::Table(table) = &shape.kind else { return None };
+    let height = table.rows.get(row).map(|row| row.height)?;
+    let width = table.cols.get(col).copied()?;
+    Some((row, col, height, width))
 }
 
 fn apply_shading(app: &mut SlideApp, pick: Option<ColorRef>) {
@@ -257,10 +273,10 @@ pub(crate) fn table_layout(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         });
         for (icon, label, command) in [
-            (Icon::InsertAbove, "Insert\nAbove", CommandRef::new("table.insertRowAbove")),
-            (Icon::InsertBelow, "Insert\nBelow", CommandRef::new("table.insertRowBelow")),
-            (Icon::InsertLeft, "Insert\nLeft", CommandRef::with_params("table.insertColumnLeft", json!({"keepWidth": true}))),
-            (Icon::InsertRight, "Insert\nRight", CommandRef::with_params("table.insertColumnRight", json!({"keepWidth": true}))),
+            (Icon::InsertAbove, "Insert Row\nAbove", CommandRef::new("table.insertRowAbove")),
+            (Icon::InsertBelow, "Insert Row\nBelow", CommandRef::new("table.insertRowBelow")),
+            (Icon::InsertLeft, "Insert Column\nLeft", CommandRef::with_params("table.insertColumnLeft", json!({"keepWidth": true}))),
+            (Icon::InsertRight, "Insert Column\nRight", CommandRef::with_params("table.insertColumnRight", json!({"keepWidth": true}))),
         ] {
             Button::command(command).icon(icon.id()).label(tl!(label)).arrangement(Arrangement::Stacked).show(ui);
         }
@@ -271,7 +287,37 @@ pub(crate) fn table_layout(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         }
     });
     row.group(RibbonGroup::new("table.distribute", "Cell Size", Icon::DistributeV.id().into()), |ui| {
+        let cell = selected_table_cell(app);
+        let shown = match app.session.prefs.units {
+            deckcraft_geom::Unit::Inches => UnitKind::Inches,
+            deckcraft_geom::Unit::Centimeters => UnitKind::Centimetres,
+            deckcraft_geom::Unit::Points => UnitKind::Points,
+            deckcraft_geom::Unit::Pixels => UnitKind::Pixels,
+        };
+        let lengths = LengthUnits::new(UnitKind::Points, shown, 72.0);
         Stack::new().show(ui, |ui, _| {
+            for (label, key, initial) in
+                [("Height", "height", cell.map(|(_, _, height, _)| height)), ("Width", "width", cell.map(|(_, _, _, width)| width))]
+            {
+                let caption = tl!(label);
+                let mut field = Field::new(caption).id_salt(key).show(ui, |ui, _| {
+                    NumberField::length(caption, Bind::given(initial), lengths)
+                        .step_arrows(StepArrows::Trailing)
+                        .enabled(cell.is_some())
+                        .show(ui)
+                        .events
+                        .committed()
+                        .copied()
+                        .flatten()
+                });
+                if let Some(value) = field.settle(|_, value| value.take()).flatten() {
+                    let Some((row, col, _, _)) = cell else { continue };
+                    let params =
+                        if key == "height" { json!({"row": row, "height": value.max(4.0)}) } else { json!({"col": col, "width": value.max(4.0)}) };
+                    let command = if key == "height" { "table.rowHeight" } else { "table.columnWidth" };
+                    let _ = app.run(command, params);
+                }
+            }
             Button::command("table.distributeRows").icon(Icon::DistributeV.id()).label(tl!("Distribute Rows")).show(ui);
             Button::command("table.distributeColumns").icon(Icon::DistributeH.id()).label(tl!("Distribute Columns")).show(ui);
         });
@@ -288,7 +334,9 @@ pub(crate) fn table_layout(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 }
             });
             Row::new().show(ui, |ui, _| {
-                for (label, anchor, position) in [("Top", "top", "top"), ("Center", "middle", "center"), ("Bottom", "bottom", "bottom")] {
+                for (label, anchor, position) in
+                    [("Align Top", "top", "top"), ("Center Vertically", "middle", "center"), ("Align Bottom", "bottom", "bottom")]
+                {
                     Button::command(CommandRef::with_params("table.cellAlign", json!({"anchor": anchor})))
                         .label(label)
                         .tooltip(format!("Align text to the {position} of the cell"))

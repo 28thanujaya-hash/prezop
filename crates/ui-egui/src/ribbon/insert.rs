@@ -175,12 +175,12 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .icon(Icon::HeaderFooter.id())
             .arrangement(Arrangement::Stacked)
             .show(ui);
-        let decorative = Button::new(tl!("Decorative Text"))
+        let decorative = Button::new(tl!("WordArt"))
             .icon(Icon::WordArt.id())
             .arrangement(Arrangement::Stacked)
             .enabled(commands::resolve(ui.ctx(), "insert.wordArt").enabled)
             .show(ui);
-        Menu::new("Decorative Text styles").opened_by(&decorative.response, Trigger::Click).show(ui, |ui, _| {
+        Menu::new(tl!("WordArt")).opened_by(&decorative.response, Trigger::Click).show(ui, |ui, _| {
             for style in 0..6 {
                 MenuItem::command(CommandRef::with_params("insert.wordArt", json!({"style": style})))
                     .label(crate::i18n::fmt(tl!("Decorative Text style {n}"), &[("n", (style + 1).to_string().as_str())]))

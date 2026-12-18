@@ -11,22 +11,22 @@ pub(crate) fn slide_show(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("slideShow.start", "Start", Icon::PlayFromStart.id().into()), |ui| {
         Button::command("show.start")
             .icon(Icon::PlayFromStart.id())
-            .label(crate::i18n::t_flat("Play from Start"))
+            .label(crate::i18n::t_flat("From Beginning"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
         Button::command("show.fromCurrent")
             .icon(Icon::PlayFromCurrent.id())
-            .label(crate::i18n::t_flat("Play from Current Slide"))
+            .label(crate::i18n::t_flat("From Current Slide"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
         ToggleButton::command("show.presenter")
             .icon(Icon::PresenterView.id())
-            .label(tl!("Presenter View"))
+            .label(tl!("Use Presenter View"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "customShow"})))
             .icon(Icon::CustomShow.id())
-            .label(crate::i18n::t_flat("Custom Show"))
+            .label(crate::i18n::t_flat("Custom Slide Show"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });

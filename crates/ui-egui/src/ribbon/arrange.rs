@@ -176,7 +176,7 @@ pub(crate) fn size_group(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     let lengths = LengthUnits::new(UnitKind::Points, shown, 72.0);
     row.group(RibbonGroup::new("size", tl!("Size"), IconSpec::from(Icon::SlideSize.id())), |ui| {
         Stack::new().show(ui, |ui, _| {
-            for (label, param, initial) in [("Height", "h", bx.map(|x| x.h)), ("Width", "w", bx.map(|x| x.w))] {
+            for (label, param, initial) in [("Shape Height", "h", bx.map(|x| x.h)), ("Shape Width", "w", bx.map(|x| x.w))] {
                 // `param` keeps the field's identity; only the caption follows the language.
                 let label = tl!(label);
                 let mut field = Field::new(label).id_salt(param).show(ui, |ui, _| {
@@ -194,6 +194,6 @@ pub(crate) fn size_group(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 }
             }
         });
-        Button::command("shape.sizePosition").show(ui);
+        Button::command("shape.sizePosition").label(tl!("Size and Position")).show(ui);
     });
 }

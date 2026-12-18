@@ -76,7 +76,7 @@ fn paragraph_margins_show_the_preferred_unit_and_commit_points() {
         let session = &mut h.state_mut().session;
         session.prefs.units = unit;
         session.execute("format.paragraphDialog", &json!({"indentLeft": 72.0, "indentRight": 36.0})).unwrap();
-        h.get_by_label("Paragraph…").click();
+        h.get_by_label("Paragraph...").click();
         h.run_steps(3);
         assert_indent(&h, "Before text", unit, shown_before);
         assert_indent(&h, "After text", unit, shown_after);
@@ -98,7 +98,7 @@ fn paragraph_special_indent_uses_centimeters_and_preserves_its_sign() {
         let session = &mut h.state_mut().session;
         session.prefs.units = Unit::Centimeters;
         session.execute("format.paragraphDialog", &json!({"special": special, "specialBy": 18.0})).unwrap();
-        h.get_by_label("Paragraph…").click();
+        h.get_by_label("Paragraph...").click();
         h.run_steps(3);
         type_indent(&mut h, "By", "1.27");
         assert_indent(&h, "By", Unit::Centimeters, 1.27);
@@ -115,7 +115,7 @@ fn paragraph_button_aligns_text_in_one_undo() {
     let before = align_of(&h);
     let undo = h.state().session.active().unwrap().history.undo.len();
     let label = h.state().session.commands().into_iter().find(|cmd| cmd.id == "format.paragraphDialog").unwrap().label;
-    h.get_by_label("Paragraph…").click();
+    h.get_by_label("Paragraph...").click();
     h.run_steps(2);
     assert!(super::open_keys(&h.ctx).iter().any(|key| key == "paragraph"));
     let indent = 0.5 * 72.0;
@@ -159,7 +159,7 @@ fn opening_fields_as_the_earlier_dialog_took_them_apply() {
 fn tabs_from_paragraph_applies_a_stop_and_returns() {
     let mut h = harness();
     h.state_mut().session.prefs.units = Unit::Centimeters;
-    h.get_by_label("Paragraph…").click();
+    h.get_by_label("Paragraph...").click();
     h.run_steps(2);
     let before = align_of(&h);
     let before_indents = indents(&h);

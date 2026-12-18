@@ -38,7 +38,7 @@ mod transitions;
 mod view;
 
 use animations::animations;
-use chart::chart_design;
+use chart::{chart_design, chart_format};
 use design::design;
 pub use design::paint_theme_tile;
 use draw::draw;
@@ -89,6 +89,7 @@ fn contextual(app: &SlideApp) -> Vec<&'static str> {
     }
     if shapes.iter().any(|s| matches!(s.kind, ShapeKind::Chart(_))) {
         v.push("Chart Design");
+        v.push("Format");
     }
     if shapes.iter().any(|s| matches!(s.kind, ShapeKind::Media(_))) {
         v.push("Playback");
@@ -220,6 +221,7 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             TabKey::Tab("Table Design") => table_design(app, row),
             TabKey::Tab("Layout") => table_layout(app, row),
             TabKey::Tab("Chart Design") => chart_design(app, row),
+            TabKey::Tab("Format") => chart_format(app, row),
             TabKey::Tab(DIAGRAM_TAB_ID) => smartart_design(app, row),
             TabKey::Tab("Playback") => playback(app, row),
             TabKey::Tab("Slide Master") => slide_master(app, row),

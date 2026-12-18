@@ -1,4 +1,4 @@
-use super::arrange::arrange_group;
+use super::arrange::{arrange_group, size_group};
 use super::insert::chart_menu_types;
 use super::{Icon, SlideApp, json};
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
@@ -40,4 +40,10 @@ pub(crate) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .show(ui);
     });
     arrange_group(app, row);
+}
+
+/// Chart Format, which PowerPoint calls Format: the size and arrange commands already on a shape.
+pub(crate) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    arrange_group(app, row);
+    size_group(app, row);
 }

@@ -185,6 +185,7 @@ fn font(app: &mut SlideApp, ui: &mut Ui, state: &Value) {
                 ("format.bold", "Bold", Icon::Bold),
                 ("format.italic", "Italic", Icon::Italic),
                 ("format.underline", "Underline", Icon::Underline),
+                ("format.textShadow", "Shadow", Icon::TextShadow),
                 ("format.strikethrough", "Strikethrough", Icon::Strikethrough),
                 ("format.superscript", "Superscript", Icon::Superscript),
                 ("format.subscript", "Subscript", Icon::Subscript),
@@ -303,8 +304,8 @@ fn paragraph(app: &mut SlideApp, ui: &mut Ui) {
                 .icon_only()
                 .show(ui);
             }
-            IconButton::command(Icon::DecreaseIndent.id(), "format.outdent").label(Word::plain(tl!("Decrease List Level"))).show(ui);
-            IconButton::command(Icon::IncreaseIndent.id(), "format.indent").label(Word::plain(tl!("Increase List Level"))).show(ui);
+            IconButton::command(Icon::DecreaseIndent.id(), "format.outdent").label(Word::plain(tl!("Decrease Indent"))).show(ui);
+            IconButton::command(Icon::IncreaseIndent.id(), "format.indent").label(Word::plain(tl!("Increase Indent"))).show(ui);
             let spacing = IconButton::new(Icon::LineSpacing.id())
                 .label(Word::plain(tl!("Line Spacing")))
                 .popup(PopupKind::Menu)
@@ -369,16 +370,16 @@ fn paragraph(app: &mut SlideApp, ui: &mut Ui) {
                 }
             });
             let diagram = IconButton::new(Icon::SmartArt.id())
-                .label(Word::plain(tl!("Convert to Diagram")))
+                .label(Word::plain(tl!("Convert to SmartArt")))
                 .popup(PopupKind::Menu)
                 .popup_mark(PopupMark::Menu)
                 .enabled(commands::resolve(ui.ctx(), "smartArt.fromText").enabled)
                 .show(ui);
-            Menu::new(Word::plain(tl!("Convert to Diagram"))).opened_by(&diagram.response, Trigger::Click).show(ui, |ui, cx| {
+            Menu::new(Word::plain(tl!("Convert to SmartArt"))).opened_by(&diagram.response, Trigger::Click).show(ui, |ui, cx| {
                 let pick = LayoutPick { cmd: "smartArt.fromText", extra: json!({}), current: "", style: "", colors: "", nodes: None };
                 smartart_gallery(app, ui, cx, pick);
             });
-            Button::command("format.paragraphDialog").label(Word::plain(tl!("Paragraph…"))).show(ui);
+            Button::command("format.paragraphDialog").label(Word::plain(tl!("Paragraph..."))).show(ui);
         });
     });
 }
@@ -475,7 +476,7 @@ pub(crate) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         Stack::new().gap(Gap::None).show(ui, |ui, _| {
             Button::command("app.find").label(Word::plain(tl!("Find"))).icon(Icon::Search.id()).show(ui);
             Button::command("app.replace").label(Word::plain(tl!("Replace"))).icon(Icon::Spelling.id()).show(ui);
-            if Button::new(Word::plain(tl!("Replace Fonts…")))
+            if Button::new(Word::plain(tl!("Replace Fonts...")))
                 .icon(Icon::Fonts.id())
                 .enabled(commands::resolve(ui.ctx(), "font.replace").enabled)
                 .show(ui)
@@ -483,6 +484,18 @@ pub(crate) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             {
                 app.open_dialog("replaceFonts", json!({}));
             }
+            let select = Button::new(Word::plain(tl!("Select")))
+                .icon(Icon::LassoSelect.id())
+                .trailing_icon(DisclosureGlyph::menu_button())
+                .popup(PopupKind::Menu)
+                .enabled(commands::resolve(ui.ctx(), "edit.selectAll").enabled)
+                .show(ui);
+            Menu::new(Word::plain(tl!("Select"))).opened_by(&select.response, Trigger::Click).show(ui, |ui, _| {
+                MenuItem::command("edit.selectAll").label(Word::plain(tl!("Select All"))).show(ui);
+                MenuItem::command(CommandRef::with_params("view.pane", json!({"pane": "selection"})))
+                    .label(Word::plain(tl!("Selection Pane...")))
+                    .show(ui);
+            });
         });
         Button::command(CommandRef::with_params("view.pane", json!({"pane": "selection"})))
             .label(crate::i18n::t_flat("Selection Pane"))

@@ -34,7 +34,7 @@ fn size_button_sets_width_in_one_undo() {
     let before = box_of(h.state(), id);
     let before_undo = h.state().session.active().unwrap().history.undo.len();
     let label = h.state().session.commands().into_iter().find(|cmd| cmd.id == "shape.sizePosition").unwrap().label;
-    h.get_by_label("Size and Position…").click();
+    h.get_by_label("Size and Position").click();
     h.run_steps(2);
     assert!(super::open_keys(&h.ctx).iter().any(|key| key == "sizePosition"));
     let dialogs = super::inspect(&h.ctx);
