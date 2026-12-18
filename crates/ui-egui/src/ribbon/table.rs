@@ -183,6 +183,7 @@ pub(crate) fn table_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             ToggleButton::command(states::tool_ref(&kind, true)).icon(icon.id()).label(tl!(label)).arrangement(Arrangement::Stacked).show(ui);
         }
     });
+    super::missing::table_design(app, row);
 }
 
 /// The Draw Borders group's toggles.
@@ -311,11 +312,18 @@ pub(crate) fn table_layout(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                         .flatten()
                 });
                 if let Some(value) = field.settle(|_, value| value.take()).flatten() {
-                    let Some((row, col, _, _)) = cell else { continue };
+                    let Some((row, col, height, width)) = cell else { continue };
                     let params =
                         if key == "height" { json!({"row": row, "height": value.max(4.0)}) } else { json!({"col": col, "width": value.max(4.0)}) };
                     let command = if key == "height" { "table.rowHeight" } else { "table.columnWidth" };
                     let _ = app.run(command, params);
+                    if app.ui.table_lock_aspect {
+                        if key == "height" && height > 0.0 {
+                            let _ = app.run("table.columnWidth", json!({"col": col, "width": (width * value / height).max(4.0)}));
+                        } else if key == "width" && width > 0.0 {
+                            let _ = app.run("table.rowHeight", json!({"row": row, "height": (height * value / width).max(4.0)}));
+                        }
+                    }
                 }
             }
             Button::command("table.distributeRows").icon(Icon::DistributeV.id()).label(tl!("Distribute Rows")).show(ui);
@@ -354,4 +362,5 @@ pub(crate) fn table_layout(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         });
     });
     arrange_group(app, row);
+    super::missing::table_layout(app, row);
 }

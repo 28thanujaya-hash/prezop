@@ -510,4 +510,5 @@ pub(crate) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+    super::missing::home(app, row);
 }

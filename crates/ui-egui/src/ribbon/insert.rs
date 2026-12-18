@@ -203,6 +203,7 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         Button::command("app.insertVideoDialog").label(tl!("Video")).icon(Icon::Video.id()).arrangement(Arrangement::Stacked).show(ui);
         Button::command("app.insertAudioDialog").label(tl!("Audio")).icon(Icon::Audio.id()).arrangement(Arrangement::Stacked).show(ui);
     });
+    super::missing::insert(app, row);
 }
 
 fn icons_popup(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {

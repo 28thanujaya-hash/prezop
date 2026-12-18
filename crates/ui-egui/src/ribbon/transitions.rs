@@ -198,6 +198,7 @@ fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Transit
             let _ = app.run("transition.timing", json!({"after": (seconds * 1000.0).round() as u64}));
         }
     });
+    super::missing::transitions(app, row);
 }
 
 fn paint_transition_tile(cx: &ContentPainterCx<'_>, r: Rect, id: &str) {

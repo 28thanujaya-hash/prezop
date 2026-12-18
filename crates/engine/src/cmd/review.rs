@@ -19,7 +19,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!("comment.add", "New Comment", ["Review", "Comments"], Some("Cmd+Alt+M"), "{text, x?, y?, id?: shape}", has_slide, add),
         cmd!("comment.reply", "Reply", ["Comments"], None, "{index, text}", has_slide, reply),
         cmd!("comment.delete", "Delete Comment", ["Review", "Comments"], None, "{index? | all?: bool}", has_slide, delete),
-        cmd!("comment.resolve", "Resolve Thread", ["Comments"], None, "{index, resolved?: bool}", has_slide, resolve),
+        cmd!("comment.resolve", "Resolve Thread", ["Comments"], None, "{index, resolved?: bool} | {all: true, resolved?: bool}", has_slide, resolve),
         cmd!(query "comment.list", "Comments", [], None, "{slide?} → comments", has_slide, list),
         cmd!(
             noundo "comment.next",
@@ -189,8 +189,18 @@ fn delete(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn resolve(s: &mut Session, p: &Value) -> Result<Value> {
-    let i = usize_param(p, "index").ok_or_else(|| bad("comment.resolve", "missing `index`"))?;
     let v = bool_or(p, "resolved", true);
+    if bool_or(p, "all", false) {
+        s.edit(|doc, sel| {
+            let sl = Arc::make_mut(doc.slides.get_mut(sel.slide).ok_or_else(|| bad("comment.resolve", "no slide"))?);
+            for c in &mut sl.comments {
+                c.resolved = v;
+            }
+            Ok(())
+        })?;
+        return ok();
+    }
+    let i = usize_param(p, "index").ok_or_else(|| bad("comment.resolve", "missing `index`"))?;
     s.edit(|doc, sel| {
         let sl = Arc::make_mut(doc.slides.get_mut(sel.slide).ok_or_else(|| bad("comment.resolve", "no slide"))?);
         sl.comments.get_mut(i).ok_or_else(|| bad("comment.resolve", "no such comment"))?.resolved = v;

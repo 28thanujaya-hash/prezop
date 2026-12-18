@@ -73,4 +73,5 @@ pub(crate) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+    super::missing::review(app, row);
 }

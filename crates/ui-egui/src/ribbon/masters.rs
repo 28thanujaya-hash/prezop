@@ -93,6 +93,7 @@ pub(crate) fn slide_master(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+    super::missing::slide_master(app, row);
 }
 
 /// Opens the notes master's placeholder and background groups.
@@ -131,6 +132,7 @@ pub(crate) fn notes_master(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+    super::missing::notes(app, row);
 }
 
 /// Opens the handout master's page layout, placeholder and background groups.
@@ -188,4 +190,5 @@ pub(crate) fn handout_master(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+    super::missing::handout(app, row);
 }

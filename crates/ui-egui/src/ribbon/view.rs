@@ -93,6 +93,7 @@ pub(crate) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+    super::missing::view(app, row);
 }
 
 /// Chooses slide or section destinations for an inserted zoom.

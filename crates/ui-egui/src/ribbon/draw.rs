@@ -14,13 +14,15 @@ pub(super) fn tools() -> [(Icon, &'static str, ToolKind); 2] {
 }
 
 /// The Pens group's toggles.
-pub(super) fn pens() -> [(Icon, &'static str, ToolKind); 5] {
+pub(super) fn pens() -> [(Icon, &'static str, ToolKind); 7] {
     [
         (Icon::Pen, "Black Pen", "pen", deckcraft_color::Rgba::rgb(20, 20, 20), 1.5),
         (Icon::Pen, "Red Pen", "pen", deckcraft_color::Rgba::rgb(0xD8, 0x3F, 0x3F), 1.5),
         (Icon::Pen, "Blue Pen", "pen", deckcraft_color::Rgba::rgb(0x2E, 0x6F, 0xD8), 1.5),
         (Icon::Pencil, "Pencil", "pen", deckcraft_color::Rgba::rgb(90, 90, 90), 1.0),
         (Icon::HighlighterPen, "Highlighter", "highlighter", deckcraft_color::Rgba::rgb(255, 230, 0), 10.0),
+        (Icon::Pen, "Brush Pen", "pen", deckcraft_color::Rgba::rgb(0x1F, 0x4E, 0x79), 4.5),
+        (Icon::Pen, "Fountain Pen", "pen", deckcraft_color::Rgba::BLACK, 2.25),
     ]
     .map(|(icon, label, mode, color, width)| (icon, label, ToolKind::Ink { mode: mode.into(), color, width }))
 }
@@ -65,4 +67,5 @@ pub(crate) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .show(ui);
         }
     });
+    super::missing::draw(app, row);
 }

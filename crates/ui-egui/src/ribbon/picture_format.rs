@@ -227,6 +227,7 @@ pub(crate) fn picture_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         });
     });
     size_group(app, row);
+    super::missing::picture(app, row);
 }
 
 /// Shows a style grid keyed by command IDs and reports only this pass's pick.

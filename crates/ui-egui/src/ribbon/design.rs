@@ -190,6 +190,7 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+    super::missing::design(app, row);
 }
 
 /// Paints the document colours of a theme, with the interface's border role.

@@ -320,7 +320,23 @@ impl SlideApp {
         let key = self.docs_key();
         match &mut self.backstage {
             Some(b) => b.go(page),
-            None => self.backstage = Some(backstage::Backstage::new(page, key)),
+            None => {
+                let mut opened = backstage::Backstage::new(page, key);
+                opened.print_landscape = self.ui.paper_landscape;
+                if let Some(layout) = self.ui.paper_layout.as_deref() {
+                    opened.print_layout = match layout {
+                        "notes" => "notes",
+                        "h1" => "h1",
+                        "h2" => "h2",
+                        "h3" => "h3",
+                        "h4" => "h4",
+                        "h6" => "h6",
+                        "h9" => "h9",
+                        _ => "slides",
+                    };
+                }
+                self.backstage = Some(opened);
+            }
         }
     }
 

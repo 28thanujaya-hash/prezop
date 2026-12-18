@@ -25,6 +25,16 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "view.notes", label: "Notes", params: "{on?: bool}" },
     UiCommand { id: "view.ruler", label: "Ruler", params: "{on?: bool}" },
     UiCommand { id: "view.gridlines", label: "Gridlines", params: "{on?: bool}" },
+    UiCommand { id: "view.tableGridlines", label: "View Gridlines", params: "{on?: bool}" },
+    UiCommand { id: "view.tableLock", label: "Lock Aspect Ratio", params: "{on?: bool}" },
+    UiCommand {
+        id: "view.paperOrientation",
+        label: "Handout Orientation",
+        params: "{orientation: portrait|landscape, layout?: slides|notes|h1|h2|h3|h4|h6|h9}",
+    },
+    UiCommand { id: "review.hideInk", label: "Hide Ink", params: "{on?: bool}" },
+    UiCommand { id: "review.inkReplay", label: "Ink Replay", params: "{} → {strokes}" },
+    UiCommand { id: "app.notice", label: "Notice", params: "{message}" },
     UiCommand { id: "view.guides", label: "Guides", params: "{on?: bool}" },
     UiCommand {
         id: "view.gridOptions",

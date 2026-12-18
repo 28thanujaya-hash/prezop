@@ -70,6 +70,7 @@ pub(crate) fn slide_show(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         });
     });
+    super::missing::slide_show(app, row);
 }
 
 /// Opens rehearsal recording and its help link.
@@ -98,4 +99,5 @@ pub(crate) fn record(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app.open_url(deckcraft_engine::links::APP_PAGE);
         }
     });
+    super::missing::record(app, row);
 }

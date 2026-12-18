@@ -115,6 +115,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
     }
     let size = ((page_size.width * scale).round().max(1.0) as u32, (page_size.height * scale).round().max(1.0) as u32);
     let visible = visible_region(space.view.visible(), scale);
+    let hide_ink = app.ui.hide_ink;
     let picture = &mut app.picture;
     let source = picture.source.get_or_insert(Reach { uid, page, dimensions, slide: None, master: None, estimate: Rect::ZERO, drawn: Rect::ZERO });
     if source.uid != uid || source.page != page || source.dimensions != dimensions || !same(&source.slide, &slide) || !same(&source.master, &master) {
@@ -131,7 +132,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
     let revision_of = |region| {
         Revision::of(&(
             (uid, page, dimensions, source.slide.as_ref().map(|s| Arc::as_ptr(s) as usize), source.master.as_ref().map(|m| Arc::as_ptr(m) as usize)),
-            (size, scale.to_bits(), region, editing_text, crate::media::gif_key(&gifs), anim_key(anim), app.ui.grayscale),
+            (size, scale.to_bits(), region, editing_text, crate::media::gif_key(&gifs), anim_key(anim), app.ui.grayscale, hide_ink),
             // The interface language the placeholder prompts are drawn in; a master or layout page
             // draws none, so a language switch doesn't redraw it.
             layout.is_none().then(|| crate::i18n::current().code()),
@@ -147,6 +148,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
             let state: Option<&dyn Fn(ShapeId) -> deckcraft_render::ShapeState> = if anim.is_some() { Some(&state_of) } else { None };
             let prompts = crate::i18n::prompts();
             let render = |region: Region| {
+                let hidden = if hide_ink && layout.is_none() { ink_ids(render_doc, index) } else { Vec::new() };
                 let opts = RenderOpts {
                     scale,
                     edit: true,
@@ -157,6 +159,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
                     state,
                     prompt: layout.is_none().then_some(&prompts as &dyn Fn(&str) -> String),
                     editing_text,
+                    skip: &hidden,
                     ..Default::default()
                 };
                 match layout {
@@ -275,6 +278,24 @@ fn fit_texture(mut r: Region, visible: Region, max: u32) -> Region {
     axis(&mut r.x, &mut r.w, visible.x, max);
     axis(&mut r.y, &mut r.h, visible.y, max);
     r
+}
+
+fn ink_ids(doc: &deckcraft_model::Presentation, index: usize) -> Vec<ShapeId> {
+    fn walk(shapes: &[deckcraft_model::Shape], out: &mut Vec<ShapeId>) {
+        for shape in shapes {
+            if matches!(shape.kind, deckcraft_model::ShapeKind::Ink { .. }) {
+                out.push(shape.id);
+            }
+            if let deckcraft_model::ShapeKind::Group { children, .. } = &shape.kind {
+                walk(children, out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    if let Some(slide) = doc.slides.get(index) {
+        walk(&slide.shapes, &mut out);
+    }
+    out
 }
 
 #[cfg(test)]

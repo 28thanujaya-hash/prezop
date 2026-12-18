@@ -151,7 +151,46 @@ pub(super) fn chart_axis_title(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({"changed": changed, "ids": ids, "axisTitles": {"category": cat, "value": val}}))
 }
 
+/// Categories become series names and each series column becomes a category row.
+fn swap_chart(c: &mut Chart) {
+    if c.series.is_empty() {
+        return;
+    }
+    let names: Vec<String> =
+        c.series.iter().map(|s| if s.name.is_empty() { "Series".to_string() } else { s.name.clone() }).collect();
+    let rows = c.categories.len().max(c.series.iter().map(|s| s.values.len().max(s.x_values.len()).max(s.sizes.len())).max().unwrap_or(0));
+    let mut series = Vec::with_capacity(rows);
+    for i in 0..rows {
+        let name = c.categories.get(i).cloned().filter(|t| !t.is_empty()).unwrap_or_else(|| format!("Row {}", i + 1));
+        series.push(deckcraft_model::chart::Series {
+            name,
+            values: c.series.iter().map(|s| s.values.get(i).copied().flatten()).collect(),
+            x_values: c.series.iter().map(|s| s.x_values.get(i).copied().flatten()).collect(),
+            sizes: c.series.iter().map(|s| s.sizes.get(i).copied().flatten()).collect(),
+            ..Default::default()
+        });
+    }
+    c.categories = names;
+    c.category_levels.clear();
+    c.series = series;
+    c.raw = None;
+}
+
 pub(super) fn chart_data(s: &mut Session, p: &Value) -> Result<Value> {
+    if p.get("swap").and_then(Value::as_bool) == Some(true) {
+        return with_chart(s, p, "chart.data", |c| {
+            swap_chart(c);
+            Ok(())
+        });
+    }
+    if p.get("refresh").and_then(Value::as_bool) == Some(true) {
+        // Embedded data is already on the chart. Dropping the original part makes the next save
+        // write those categories and series again.
+        return with_chart(s, p, "chart.data", |c| {
+            c.raw = None;
+            Ok(())
+        });
+    }
     let cats: Option<Vec<String>> = p
         .get("categories")
         .and_then(Value::as_array)

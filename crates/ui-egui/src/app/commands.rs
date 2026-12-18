@@ -106,6 +106,44 @@ impl SlideApp {
             "view.notes" => self.ui.notes = self.flag(p, self.ui.notes),
             "view.ruler" => self.ui.ruler = self.flag(p, self.ui.ruler),
             "view.gridlines" => self.ui.gridlines = self.flag(p, self.ui.gridlines),
+            "view.tableGridlines" => {
+                self.ui.table_gridlines = self.flag(p, self.ui.table_gridlines);
+                let word = if self.ui.table_gridlines { "shown" } else { "hidden" };
+                self.set_status(format!("Table gridlines are {word}. Cell borders in the file stay as they are."));
+                return Ok(json!({"on": self.ui.table_gridlines}));
+            }
+            "view.tableLock" => {
+                self.ui.table_lock_aspect = self.flag(p, self.ui.table_lock_aspect);
+                return Ok(json!({"on": self.ui.table_lock_aspect}));
+            }
+            "view.paperOrientation" => {
+                let landscape = p.get("orientation").and_then(Value::as_str) != Some("portrait");
+                self.ui.paper_landscape = landscape;
+                if let Some(layout) = p.get("layout").and_then(Value::as_str) {
+                    self.ui.paper_layout = Some(layout.to_string());
+                }
+                if let Some(bs) = self.backstage.as_mut() {
+                    bs.print_landscape = landscape;
+                    if let Some(layout) = self.ui.paper_layout.as_deref() {
+                        bs.print_layout = paper_layout(layout);
+                    }
+                }
+                return Ok(json!({"landscape": landscape}));
+            }
+            "review.hideInk" => {
+                self.ui.hide_ink = self.flag(p, self.ui.hide_ink);
+                return Ok(json!({"on": self.ui.hide_ink}));
+            }
+            "review.inkReplay" => {
+                let strokes = ink_strokes(self);
+                self.set_status(format!("{strokes} ink strokes are on this slide, oldest first. Playing them back is not in this app."));
+                return Ok(json!({"strokes": strokes}));
+            }
+            "app.notice" => {
+                let message = p.get("message").and_then(Value::as_str).unwrap_or("That service is not in this app.");
+                self.set_status(message);
+                return Ok(json!({"message": message}));
+            }
             "view.guides" => {
                 self.ui.guides = self.flag(p, self.ui.guides);
                 // A presentation without guides gets PowerPoint's two centre guides.
@@ -222,6 +260,9 @@ impl SlideApp {
             }
             "show.presenter" => {
                 self.ui.presenter_view = self.flag(p, self.ui.presenter_view);
+                if p.get("monitor").is_some() {
+                    self.set_status("Choosing which screen plays the show is not wired in this app.");
+                }
                 return Ok(json!({"on": self.ui.presenter_view, "window": !cfg!(target_arch = "wasm32") || self.services.presenter.is_some()}));
             }
             "show.keepCursor" => {
@@ -430,4 +471,35 @@ impl SlideApp {
             }
         }
     }
+}
+
+fn paper_layout(layout: &str) -> &'static str {
+    match layout {
+        "notes" => "notes",
+        "slides" => "slides",
+        "h1" => "h1",
+        "h2" => "h2",
+        "h3" => "h3",
+        "h4" => "h4",
+        "h6" => "h6",
+        "h9" => "h9",
+        _ => "slides",
+    }
+}
+
+fn ink_strokes(app: &SlideApp) -> usize {
+    fn walk(shapes: &[deckcraft_model::Shape]) -> usize {
+        shapes
+            .iter()
+            .map(|shape| {
+                let here = usize::from(matches!(shape.kind, deckcraft_model::ShapeKind::Ink { .. }));
+                let nested = match &shape.kind {
+                    deckcraft_model::ShapeKind::Group { children, .. } => walk(children),
+                    _ => 0,
+                };
+                here + nested
+            })
+            .sum()
+    }
+    app.session.doc().map(|doc| walk(doc.shapes())).unwrap_or(0)
 }

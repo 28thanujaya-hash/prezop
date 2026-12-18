@@ -273,6 +273,38 @@ pub(super) fn insert_layout(s: &mut Session, p: &Value) -> Result<Value> {
     })
 }
 
+/// A second slide master: a copy of the current one, with new ids, selected afterwards.
+pub(super) fn insert_master(s: &mut Session, _p: &Value) -> Result<Value> {
+    s.edit(|doc, sel| {
+        let mi = master_index(doc, sel);
+        let mut m = doc.masters.get(mi).ok_or_else(|| bad("master.insertMaster", "no master"))?.as_ref().clone();
+        m.id = deckcraft_model::MasterId(doc.alloc_id().ok_or_else(|| bad("master.insertMaster", NO_ID_SPACE))?);
+        m.name = if m.name.is_empty() { "Slide Master".into() } else { format!("{} Copy", m.name) };
+        m.raw_ext = None;
+        reassign_shapes(doc, &mut m.shapes)?;
+        for layout in &mut m.layouts {
+            layout.id = deckcraft_model::LayoutId(doc.alloc_id().ok_or_else(|| bad("master.insertMaster", NO_ID_SPACE))?);
+            layout.raw_ext = None;
+            reassign_shapes(doc, &mut layout.shapes)?;
+        }
+        let at = doc.masters.len();
+        doc.masters.push(Arc::new(m));
+        sel.target = Target::Master { master: at };
+        sel.shapes.clear();
+        Ok(json!({"master": at}))
+    })
+}
+
+fn reassign_shapes(doc: &mut deckcraft_model::Presentation, shapes: &mut [Shape]) -> Result<()> {
+    for shape in shapes {
+        shape.id = ShapeId(doc.alloc_id().ok_or_else(|| bad("master.insertMaster", NO_ID_SPACE))?);
+        if let deckcraft_model::ShapeKind::Group { children, .. } = &mut shape.kind {
+            reassign_shapes(doc, children)?;
+        }
+    }
+    Ok(())
+}
+
 fn layout_target(s: &Session, p: &Value, cmd: &str) -> Result<(usize, usize)> {
     let st = s.doc()?;
     let (m, l) = match st.selection.target {

@@ -137,4 +137,5 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         }
     });
     arrange_group(app, row);
+    super::missing::smartart(app, row);
 }

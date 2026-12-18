@@ -24,6 +24,7 @@ mod galleries;
 mod home;
 mod insert;
 mod masters;
+mod missing;
 mod picture_format;
 mod playback;
 pub mod qat;
@@ -104,7 +105,8 @@ fn tab_label(id: &str) -> &str {
     if id == DIAGRAM_TAB_ID { "Diagram Design" } else { id }
 }
 
-const TABS: [&str; 10] = ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View"];
+const TABS: [&str; 11] =
+    ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View", "Help"];
 
 /// A ribbon tab's stable identity, independent of its displayed words.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -216,6 +218,7 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             TabKey::Tab("Record") => record(app, row),
             TabKey::Tab("Review") => review(app, row),
             TabKey::Tab("View") => view(app, row),
+            TabKey::Tab("Help") => missing::help(app, row),
             TabKey::Tab("Shape Format") => shape_format(app, row),
             TabKey::Tab("Picture Format") => picture_format(app, row),
             TabKey::Tab("Table Design") => table_design(app, row),

@@ -131,7 +131,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Edit Data",
             ["Chart Design", "Data"],
             None,
-            "{categories?: [..], levels?: [[..]] (outer category levels, innermost first), series?: [{name, values}], id?}",
+            "{categories?: [..], levels?: [[..]] (outer category levels, innermost first), series?: [{name, values}], swap?: bool (categories ↔ series), refresh?: bool (rewrite the embedded data), id?}",
             has_selection,
             chart_data
         ),

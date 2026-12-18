@@ -81,6 +81,18 @@ pub struct UiState {
     /// The Text Pane's current SmartArt line (Add Shape, Promote and Demote act on it).
     pub smartart_row: usize,
     pub grayscale: bool,
+    /// Review ▸ Hide Ink: ink strokes stay in the file and are left out of the editing picture.
+    pub hide_ink: bool,
+    /// Table Layout ▸ View Gridlines.
+    #[serde(default = "table_gridlines_on")]
+    pub table_gridlines: bool,
+    /// Table Layout ▸ Lock Aspect Ratio: a height change scales the column, and the other way around.
+    pub table_lock_aspect: bool,
+    /// Handout and notes page orientation, applied when the print view opens.
+    pub paper_landscape: bool,
+    /// Print layout chosen with that orientation (`notes`, `h6`, …). Absent leaves the print view's own choice.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub paper_layout: Option<String>,
     /// Comment the Review Previous/Next buttons last landed on: `(slide, index)`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub comment_focus: Option<(usize, usize)>,
@@ -117,11 +129,20 @@ impl Default for UiState {
             format_tab: "fill".into(),
             smartart_row: 0,
             grayscale: false,
+            hide_ink: false,
+            table_gridlines: true,
+            table_lock_aspect: false,
+            paper_landscape: false,
+            paper_layout: None,
             comment_focus: None,
             qat: qat::defaults(),
             language: crate::i18n::AUTO.into(),
         }
     }
+}
+
+fn table_gridlines_on() -> bool {
+    true
 }
 
 /// The editor's zoom range (1 = 100 %).
