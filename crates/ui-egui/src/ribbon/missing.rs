@@ -57,7 +57,7 @@ pub(super) fn record(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
 }
 
-pub(super) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+pub(super) fn review(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("review.ink", "Ink", Icon::Pen.id().into()), |ui| {
         ToggleButton::command("review.hideInk").icon(Icon::EyeOff.id()).label(tl!("Hide Ink")).arrangement(Arrangement::Stacked).show(ui);
     });
