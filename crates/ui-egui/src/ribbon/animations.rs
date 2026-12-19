@@ -3,7 +3,7 @@ use crate::{SlideApp, icons::Icon};
 use craft::keymap::CommandRef;
 use craft::menu::ribbon::{Gallery, GalleryFace, GalleryItem, GalleryMore, RibbonGroup, RibbonRow};
 use craft::ui::buttons::{Arrangement, Button, ToggleButton};
-use craft::ui::contract::{Bind, BodyCx, Entry, PopupKind, Props as _, Show as _, ShowContainer as _, Trigger};
+use craft::ui::contract::{Bind, BodyCx, Entry, PopupKind, Props as _, Show as _, ShowContainer as _, Sizing, Trigger};
 use craft::ui::form::Field;
 use craft::ui::layout_components::Stack;
 use craft::ui::list::{ThumbAspect, ThumbSize};
@@ -32,6 +32,10 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .tooltip(tl!("Play this slide's animations on the canvas"))
             .show(ui);
     });
+    // Timing stays ahead of the gallery. On a wide Animations tab the gallery fills the painted row, and a Timing
+    // group after it is laid out past that row: its fields and move buttons stay in the accessibility tree and do
+    // not take a click.
+    timing_group(app, row, cur.as_ref());
     row.group(RibbonGroup::new("animations", tl!("Animation"), Icon::AnimEntrance.id().into()), |ui| {
         ui.horizontal(|ui| {
             let quick: Vec<_> = deckcraft_model::anim::ANIMATIONS
@@ -187,6 +191,10 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             );
         });
     });
+}
+
+/// Start, Duration, Delay and the move buttons for the selected shape's animation.
+fn timing_group(app: &mut SlideApp, row: &mut RibbonRow<'_>, cur: Option<&deckcraft_model::Animation>) {
     row.group(RibbonGroup::new("timing", tl!("Timing"), Icon::Duration.id().into()), |ui| {
         let starts = [
             Entry::new("onClick".to_string(), tl!("On Click")),
@@ -202,13 +210,13 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             })
             .unwrap_or("")
             .to_string();
-        // Start, Duration and Delay stand in three rows, as the old ribbon stacked them.
-        Stack::new().show(ui, |ui, _| timing(app, ui, cur.as_ref(), &starts, &start));
         let index = app.session.active().and_then(|doc| {
             let id = *doc.selection.shapes.first()?;
             doc.current_slide()?.animations.iter().position(|anim| anim.shape == id)
         });
         let count = app.session.active().and_then(|doc| doc.current_slide()).map(|slide| slide.animations.len()).unwrap_or(0);
+        // Start, Duration and Delay stand in three rows, as the old ribbon stacked them.
+        Stack::new().show(ui, |ui, _| timing(app, ui, cur, &starts, &start, index));
         Stack::new().show(ui, |ui, _| {
             let earlier = index.unwrap_or(0).saturating_sub(1);
             let later = index.map(|i| i + 1).unwrap_or(0);
@@ -225,12 +233,29 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 }
 
 /// The Timing group's labelled Start, Duration and Delay fields over the current animation `cur`.
-fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Animation>, starts: &[Entry<String>], start: &str) {
-    let mut field = Field::new(tl!("Start")).id_salt("start").show(ui, |ui, _| {
+fn timing(
+    app: &mut SlideApp,
+    ui: &mut Ui,
+    cur: Option<&deckcraft_model::Animation>,
+    starts: &[Entry<String>],
+    start: &str,
+    index: Option<usize>,
+) {
+    let mut params = |key: &str, value: serde_json::Value| {
+        let mut body = serde_json::Map::new();
+        if let Some(index) = index {
+            body.insert("index".into(), serde_json::json!(index));
+        }
+        body.insert(key.into(), value);
+        let _ = app.run("animation.timing", serde_json::Value::Object(body));
+    };
+    // Content width, not a fill of the row: a fill measures as nothing in the ribbon's scroll pass and the real
+    // fields then draw past the row, where a click cannot reach them.
+    let mut field = Field::new(tl!("Start")).id_salt("start").sizing(Sizing::Content).show(ui, |ui, _| {
         Select::new(tl!("Start"), Bind::given(start.to_owned()), starts).enabled(cur.is_some()).show(ui).events.committed().cloned()
     });
     if let Some(start) = field.settle(|_, value| value.take()).flatten() {
-        let _ = app.run("animation.timing", json!({"start": start}));
+        params("start", serde_json::Value::String(start));
     }
     for (label, key, seconds) in [
         ("Animation Duration", "duration", cur.map(|c| c.duration_ms as f64 / 1000.0).unwrap_or(0.5)),
@@ -238,7 +263,7 @@ fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Animati
     ] {
         // `key` keeps the field's identity; only the caption follows the language.
         let label = tl!(label);
-        let mut field = Field::new(label).id_salt(key).show(ui, |ui, _| {
+        let mut field = Field::new(label).id_salt(key).sizing(Sizing::Content).show(ui, |ui, _| {
             NumberField::new(label, Bind::given(Some(seconds)))
                 .range(0.0..=f64::MAX)
                 .step(0.25)
@@ -252,7 +277,7 @@ fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Animati
                 .flatten()
         });
         if let Some(seconds) = field.settle(|_, value| value.take()).flatten() {
-            let _ = app.run("animation.timing", json!({(key): (seconds * 1000.0).round() as u64}));
+            params(key, serde_json::json!((seconds * 1000.0).round() as u64));
         }
     }
 }
@@ -376,5 +401,68 @@ fn option_label(o: &str) -> String {
             }
             s
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use egui::accesskit::Role;
+    use egui_kittest::Harness;
+    use egui_kittest::kittest::Queryable;
+    use serde_json::json;
+
+    use crate::SlideApp;
+
+    fn click(h: &mut Harness<'_, SlideApp>, pos: egui::Pos2) {
+        h.event(egui::Event::PointerMoved(pos));
+        h.run_steps(1);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::default() });
+            h.run_steps(1);
+        }
+        h.run_steps(2);
+    }
+
+    fn effects(h: &Harness<'_, SlideApp>) -> Vec<String> {
+        h.state().session.active().unwrap().current_slide().unwrap().animations.iter().map(|anim| anim.effect.clone()).collect()
+    }
+
+    /// The up arrows and the move buttons change the selected animation, on a window as wide as the laptop.
+    #[test]
+    fn duration_arrows_and_move_buttons_change_the_selected_animation() {
+        let mut session = deckcraft_engine::Session::with_new();
+        let first = session.execute("shape.insert", &json!({"preset": "rect", "rect": [40.0, 40.0, 80.0, 60.0]})).unwrap()["id"].as_u64().unwrap();
+        session.execute("edit.select", &json!({"ids": [first]})).unwrap();
+        session.execute("animation.add", &json!({"effect": "fade", "class": "entrance"})).unwrap();
+        let second = session.execute("shape.insert", &json!({"preset": "ellipse", "rect": [140.0, 40.0, 80.0, 60.0]})).unwrap()["id"].as_u64().unwrap();
+        session.execute("edit.select", &json!({"ids": [second]})).unwrap();
+        session.execute("animation.add", &json!({"effect": "zoom", "class": "entrance"})).unwrap();
+        let mut h = crate::test_harness::harness_with(
+            session,
+            crate::Services::default(),
+            Harness::builder().with_size(egui::vec2(1382.0, 736.0)).with_step_dt(1.0 / 60.0),
+            |_| {},
+        );
+        h.state_mut().ui.tab = "Animations".into();
+        h.run_steps(4);
+        let zoom = |h: &Harness<'_, SlideApp>| {
+            h.state().session.active().unwrap().current_slide().unwrap().animations.iter().find(|anim| anim.effect == "zoom").unwrap().clone()
+        };
+        let duration_before = zoom(&h).duration_ms;
+        let delay_before = zoom(&h).delay_ms;
+        let spin = h.get_by_role_and_label(Role::SpinButton, "Animation Duration").rect();
+        click(&mut h, egui::pos2(spin.right() - 4.0, spin.top() + 4.0));
+        let duration_after = zoom(&h).duration_ms;
+        assert!(duration_after > duration_before, "duration arrow: {duration_before} -> {duration_after}");
+        let delay = h.get_by_role_and_label(Role::SpinButton, "Animation Delay").rect();
+        click(&mut h, egui::pos2(delay.right() - 4.0, delay.top() + 4.0));
+        let delay_after = zoom(&h).delay_ms;
+        assert!(delay_after > delay_before, "delay arrow: {delay_before} -> {delay_after}");
+        h.get_by_label("Move Earlier").click();
+        h.run_steps(3);
+        assert_eq!(effects(&h).join(","), "zoom,fade");
+        h.get_by_label("Move Later").click();
+        h.run_steps(3);
+        assert_eq!(effects(&h).join(","), "fade,zoom");
     }
 }
