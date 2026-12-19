@@ -484,11 +484,12 @@ pub(crate) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             {
                 app.open_dialog("replaceFonts", json!({}));
             }
+            // PowerPoint's Select menu stays open when Select All cannot run, so Selection Pane
+            // is still reachable. The Select All row follows that command on its own.
             let select = Button::new(Word::plain(tl!("Select")))
                 .icon(Icon::LassoSelect.id())
                 .trailing_icon(DisclosureGlyph::menu_button())
                 .popup(PopupKind::Menu)
-                .enabled(commands::resolve(ui.ctx(), "edit.selectAll").enabled)
                 .show(ui);
             Menu::new(Word::plain(tl!("Select"))).opened_by(&select.response, Trigger::Click).show(ui, |ui, _| {
                 MenuItem::command("edit.selectAll").label(Word::plain(tl!("Select All"))).show(ui);

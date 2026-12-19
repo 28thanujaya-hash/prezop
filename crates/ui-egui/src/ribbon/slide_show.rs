@@ -19,11 +19,14 @@ pub(crate) fn slide_show(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .label(crate::i18n::t_flat("From Current Slide"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
-        ToggleButton::command("show.presenter")
-            .icon(Icon::PresenterView.id())
-            .label(tl!("Use Presenter View"))
-            .arrangement(Arrangement::Stacked)
-            .show(ui);
+        // The setting stays clickable while it is on, as PowerPoint's checkbox does. A command
+        // toggle that is already checked was reported disabled, so a click could not turn it off.
+        let on = app.ui.presenter_view;
+        let presenter =
+            ToggleButton::new(tl!("Use Presenter View"), Bind::given(on)).icon(Icon::PresenterView.id()).arrangement(Arrangement::Stacked).show(ui);
+        if presenter.clicks > 0 {
+            let _ = app.run("show.presenter", json!({"on": !on}));
+        }
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "customShow"})))
             .icon(Icon::CustomShow.id())
             .label(crate::i18n::t_flat("Custom Slide Show"))
