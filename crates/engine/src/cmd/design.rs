@@ -24,8 +24,7 @@ mod slide_setup;
 use colors::{colors, effects, fonts, variant, variants};
 use master_view::{
     close_master, delete_layout, handout_placeholders, handout_view, in_handout, in_notes_master, insert_layout, insert_master, insert_placeholder,
-    master_view,
-    notes_placeholders, notes_view, placeholders, preserve, rename_layout,
+    master_view, notes_placeholders, notes_view, placeholders, preserve, rename_layout,
 };
 pub use master_view::{handout_placeholder, notes_placeholder};
 use slide_background::{background, hide_bg_graphics};

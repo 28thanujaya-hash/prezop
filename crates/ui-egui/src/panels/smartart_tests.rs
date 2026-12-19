@@ -177,7 +177,7 @@ fn diagram_chooser_selects_a_layout_by_key_and_inserts_only_on_confirmation() {
     let before = h.state().session.active().unwrap().doc.clone();
 
     for (button, items) in [("Cancel", "Keep outside\nThis is cancelled"), ("Insert", "Survey\n\nBuild")] {
-        h.get_by_role_and_label(Role::Button, "Diagram").click();
+        h.get_by_role_and_label(Role::Button, "SmartArt").click();
         h.run_steps(4);
         let thumbs = crate::ribbon::diagram_thumbs::thumbnails(&h.ctx);
         assert!(thumbs.cache().statistics(&h.ctx).bytes > 0, "the chooser draws actual diagram thumbnails");

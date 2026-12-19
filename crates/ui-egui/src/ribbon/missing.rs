@@ -1,22 +1,16 @@
 //! Ribbon buttons from the missing-command plan. Each one calls a command that already
-//! exists, or `app.notice` when the service is not in this app.
+//! exists. A feature this app does not have yet stays grey and says so: the ribbon shows what is
+//! still to be built.
 
-use super::galleries::shapes_gallery;
 use super::{Icon, SlideApp};
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use craft::ui::buttons::{Arrangement, Button, ToggleButton};
-use craft::ui::contract::{Props as _, Show as _, ShowContainer as _, TooltipSpec, Trigger};
+use craft::ui::contract::{Entry, Props as _, Show as _, ShowContainer as _, TooltipSpec, Trigger};
 use craft::ui::controls::disclosure::DisclosureGlyph;
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::runtime::access::PopupKind;
 use craft::ui::runtime::commands::CommandRef;
 use serde_json::{Value, json};
-
-fn say(app: &mut SlideApp, ui: &mut egui::Ui, label: &'static str, icon: Icon, message: &'static str) {
-    if Button::new(tl!(label)).icon(icon.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
-        let _ = app.run("app.notice", json!({"message": message}));
-    }
-}
 
 fn menu(app: &mut SlideApp, ui: &mut egui::Ui, label: &'static str, icon: Icon, rows: &[(&'static str, &'static str, Value)]) {
     let opener = Button::new(tl!(label))
@@ -39,121 +33,27 @@ fn run(ui: &mut egui::Ui, label: &'static str, icon: Icon, id: &'static str, par
     Button::command(CommandRef::with_params(id, params)).icon(icon.id()).label(tl!(label)).arrangement(Arrangement::Stacked).show(ui);
 }
 
-pub(super) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    row.group(RibbonGroup::new("home.addins", "Add-ins", Icon::More.id().into()), |ui| {
-        say(app, ui, "Add-ins", Icon::More, "An add-in store is not in this app.");
-    });
-    row.group(RibbonGroup::new("home.suggestions", "Designer", Icon::DesignIdeas.id().into()), |ui| {
-        say(app, ui, "Design Suggestions", Icon::DesignIdeas, "Design Suggestions is not in this app.");
-    });
-    row.group(RibbonGroup::new("home.voice", "Voice", Icon::Record.id().into()), |ui| {
-        say(app, ui, "Dictate", Icon::Record, "Speech recognition is not in this app.");
-    });
-    row.group(RibbonGroup::new("home.findReplace", "Editing", Icon::Search.id().into()), |ui| {
-        menu(app, ui, "Find and Replace", Icon::Search, &[("Find", "app.find", json!({})), ("Replace", "app.replace", json!({}))]);
+pub(super) fn home(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    row.group(RibbonGroup::new("home.findReplace", "Format", Icon::FormatBackground.id().into()), |ui| {
         run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
     });
-    row.group(RibbonGroup::new("home.officeClipboard", "Clipboard", Icon::Paste.id().into()), |ui| {
-        say(app, ui, "Office Clipboard…", Icon::Paste, "This app keeps one copied item. A pane of recent copies is not in this app.");
-    });
 }
 
-pub(super) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    row.group(RibbonGroup::new("insert.models", "Illustrations", Icon::Models3d.id().into()), |ui| {
-        say(app, ui, "3D Models", Icon::Models3d, "A 3D model file cannot be placed yet. There is no reader in this app.");
-        say(app, ui, "Cameo", Icon::Cameo, "A camera picture is not part of this file editor.");
-    });
-    row.group(RibbonGroup::new("insert.object", "Text", Icon::Object.id().into()), |ui| {
-        say(app, ui, "Object…", Icon::Object, "Embedding another program's object needs the operating system, and is not in this app.");
-    });
-    row.group(RibbonGroup::new("insert.capture", "Media", Icon::ScreenRecording.id().into()), |ui| {
-        say(app, ui, "Screen Recording…", Icon::ScreenRecording, "Screen recording is not in this app.");
-    });
-}
-
-pub(super) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    row.group(RibbonGroup::new("draw.undo", "History", Icon::Undo.id().into()), |ui| {
-        Button::command("edit.undo").icon(Icon::Undo.id()).label(tl!("Undo Last")).arrangement(Arrangement::Stacked).show(ui);
-        Button::new(tl!("Can't Repeat"))
-            .icon(Icon::Redo.id())
-            .arrangement(Arrangement::Stacked)
-            .enabled(false)
-            .tooltip(TooltipSpec::new(tl!("Can't Repeat")).disabled_text(tl!("Nothing to repeat")))
-            .show(ui);
-    });
-    row.group(RibbonGroup::new("draw.lasso", "Tools", Icon::LassoSelect.id().into()), |ui| {
-        ToggleButton::command(super::states::tool_ref(&deckcraft_engine::ToolKind::Select, false))
-            .label(tl!("Lasso Select"))
-            .icon(Icon::LassoSelect.id())
-            .arrangement(Arrangement::Stacked)
-            .show(ui);
-        if Button::new(tl!("Ink Help")).icon(Icon::Help.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
-            let _ = app.run("app.palette", json!({}));
-        }
+pub(super) fn draw(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    row.group(RibbonGroup::new("draw.replay", "Replay", Icon::InkToShape.id().into()), |ui| {
         Button::command("review.inkReplay").icon(Icon::InkToShape.id()).label(tl!("Ink Replay")).arrangement(Arrangement::Stacked).show(ui);
     });
 }
 
-pub(super) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    let names: Vec<String> = deckcraft_model::theme::builtin_themes().iter().map(|theme| theme.name.clone()).collect();
-    row.group(RibbonGroup::new("design.slideThemes", "Themes", Icon::Themes.id().into()), |ui| {
-        let opener = Button::new(tl!("SlideThemesGallery"))
-            .icon(Icon::Themes.id())
-            .arrangement(Arrangement::Stacked)
-            .trailing_icon(DisclosureGlyph::menu_button())
-            .popup(PopupKind::Menu)
-            .show(ui);
-        Menu::new(tl!("SlideThemesGallery")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
-            for name in &names {
-                if MenuItem::command(CommandRef::with_params("design.theme", json!({"name": name}))).label(name.clone()).show(ui).ran {
-                    cx.request_close();
-                }
-            }
-        });
-        say(app, ui, "Design Suggestions", Icon::DesignIdeas, "Design Suggestions is not in this app.");
-    });
-}
-
-pub(super) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    let kinds: Vec<(&str, &str)> = deckcraft_model::anim::TRANSITIONS.iter().map(|row| (row.0, row.1)).collect();
-    row.group(RibbonGroup::new("transitions.named", "Transition to This Slide", Icon::EffectOptions.id().into()), |ui| {
-        let opener = Button::new(tl!("AnimationTransitionGallery"))
-            .icon(Icon::EffectOptions.id())
-            .arrangement(Arrangement::Stacked)
-            .trailing_icon(DisclosureGlyph::menu_button())
-            .popup(PopupKind::Menu)
-            .show(ui);
-        Menu::new(tl!("AnimationTransitionGallery")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
-            for (kind, label) in &kinds {
-                if MenuItem::command(CommandRef::with_params("transition.set", json!({"kind": kind}))).label(tl!(*label)).show(ui).ran {
-                    cx.request_close();
-                }
-            }
-        });
-    });
-    let _ = app;
-}
-
-pub(super) fn slide_show(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    row.group(RibbonGroup::new("show.captions", "Captions & Subtitles", Icon::Subtitles.id().into()), |ui| {
-        say(app, ui, "Always Use Subtitles", Icon::Subtitles, "Subtitles are not in this app.");
-        say(app, ui, "Subtitle Settings", Icon::Subtitles, "Subtitles are not in this app.");
-    });
-    row.group(RibbonGroup::new("show.setupExtra", "Set Up", Icon::SetUpShow.id().into()), |ui| {
-        say(app, ui, "Keep Slides Updated", Icon::SetUpShow, "Keeping slides updated from a shared file is not in this app.");
-        say(app, ui, "Rehearse with Coach", Icon::Coach, "Rehearse with Coach is not in this app.");
+pub(super) fn slide_show(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    row.group(RibbonGroup::new("show.setupExtra", "Monitors", Icon::PresenterView.id().into()), |ui| {
         run(ui, "Monitor", Icon::PresenterView, "show.presenter", json!({"monitor": 0}));
     });
 }
 
-pub(super) fn record(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    row.group(RibbonGroup::new("record.capture", "Record", Icon::Record.id().into()), |ui| {
-        say(app, ui, "Screen Recording", Icon::ScreenRecording, "Screen recording is not in this app.");
-        say(app, ui, "Clear Recording", Icon::Record, "There is no recording in this app to clear.");
-        say(app, ui, "Preview", Icon::Play, "There is no recording in this app to preview.");
-        say(app, ui, "Reset to Cameo", Icon::Cameo, "A camera picture is not part of this file editor.");
-        run(ui, "Save as Show", Icon::Export, "app.exportDialog", json!({}));
-        run(ui, "Export to Video", Icon::Export, "app.exportDialog", json!({}));
+pub(super) fn record(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    row.group(RibbonGroup::new("record.capture", "Export", Icon::Export.id().into()), |ui| {
+        run(ui, "Export…", Icon::Export, "app.exportDialog", json!({}));
     });
 }
 
@@ -164,27 +64,27 @@ pub(super) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("review.read", "Comments", Icon::NewComment.id().into()), |ui| {
         run(ui, "Mark All as Read", Icon::NewComment, "comment.resolve", json!({"all": true, "resolved": true}));
     });
-    row.group(RibbonGroup::new("review.changes", "Compare", Icon::Compare.id().into()), |ui| {
-        say(app, ui, "Show Changes", Icon::Compare, "Shared-file history is not in this app.");
-    });
 }
 
 pub(super) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    // The windows this app has open: the editor's presentations, each of which can come to the front.
+    let open: Vec<(usize, String, bool)> = {
+        let active = app.session.active().map(|d| d.uid);
+        app.session.documents().iter().enumerate().map(|(i, d)| (i, d.title(), Some(d.uid) == active)).collect()
+    };
     row.group(RibbonGroup::new("view.arrange", "Window", Icon::NewWindow.id().into()), |ui| {
-        say(app, ui, "Arrange All", Icon::NewWindow, "Arranging windows is not in this app. New Window opens a second view of this presentation.");
-        say(app, ui, "Cascade", Icon::NewWindow, "Cascading windows is not in this app. New Window opens a second view of this presentation.");
-        run(ui, "Switch Windows", Icon::NewWindow, "view.newWindow", json!({}));
-        say(app, ui, "Move Split", Icon::More, "There is no split in this app to move.");
-    });
-    row.group(RibbonGroup::new("view.color", "Color/Grayscale", Icon::Grayscale.id().into()), |ui| {
-        run(ui, "Black and White", Icon::Grayscale, "view.grayscale", json!({"on": true}));
-        run(ui, "Color", Icon::Palette, "view.grayscale", json!({"on": false}));
-    });
-    row.group(RibbonGroup::new("view.gridSettings", "Show", Icon::Gridlines.id().into()), |ui| {
-        run(ui, "Grid Settings…", Icon::Settings, "view.gridOptions", json!({}));
-    });
-    row.group(RibbonGroup::new("view.macros", "Macros", Icon::Macros.id().into()), |ui| {
-        say(app, ui, "Macros", Icon::Macros, "A macro runner is not in this app.");
+        let opener = Button::new(tl!("Switch Windows"))
+            .icon(Icon::NewWindow.id())
+            .arrangement(Arrangement::Stacked)
+            .enabled(open.len() > 1)
+            .tooltip(TooltipSpec::new(tl!("Switch Windows")).disabled_text(tl!("Only one presentation is open")))
+            .trailing_icon(DisclosureGlyph::menu_button())
+            .popup(PopupKind::Menu)
+            .show(ui);
+        let entries: Vec<_> = open.iter().map(|(i, title, on)| Entry::new(*i, title.clone()).checked(*on)).collect();
+        if let Some(index) = Menu::new(tl!("Switch Windows")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
+            let _ = app.run("window.next", json!({"index": index}));
+        }
     });
 }
 
@@ -193,11 +93,6 @@ pub(crate) fn help(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         if Button::new(tl!("Help")).icon(Icon::Search.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
             let _ = app.run("app.palette", json!({}));
         }
-        say(app, ui, "Contact Support", Icon::Help, "Contact Support is not in this app.");
-        say(app, ui, "Feedback", Icon::Help, "Feedback is not in this app.");
-        say(app, ui, "Show Training", Icon::Help, "Training is not in this app.");
-        say(app, ui, "What's New", Icon::Help, "What's New is not in this app.");
-        say(app, ui, "Get PowerPoint Mobile App", Icon::Help, "The PowerPoint mobile app is not in this app.");
     });
 }
 
@@ -239,14 +134,17 @@ pub(super) fn table_layout(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         ToggleButton::command("view.tableLock").icon(Icon::Lock.id()).label(tl!("Lock Aspect Ratio")).arrangement(Arrangement::Stacked).show(ui);
     });
     row.group(RibbonGroup::new("table.grid", "Table", Icon::Gridlines.id().into()), |ui| {
-        ToggleButton::command("view.tableGridlines").icon(Icon::Gridlines.id()).label(tl!("View Gridlines")).arrangement(Arrangement::Stacked).show(ui);
+        ToggleButton::command("view.tableGridlines")
+            .icon(Icon::Gridlines.id())
+            .label(tl!("View Gridlines"))
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
     });
     let _ = app;
 }
 
 pub(super) fn picture(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("picture.extra", "Adjust", Icon::CompressPictures.id().into()), |ui| {
-        say(app, ui, "Edit Picture", Icon::ChangePicture, "An external picture editor is not wired.");
         menu(
             app,
             ui,
@@ -267,20 +165,12 @@ pub(super) fn picture(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             "Picture Layout",
             Icon::SmartArt,
             &[
-                ("Picture List", "insert.smartArt", json!({"kind": "pictureList", "items": ["Picture"]})),
-                ("Picture Caption", "insert.smartArt", json!({"kind": "pictureCaption", "items": ["Picture"]})),
-                ("Picture Process", "insert.smartArt", json!({"kind": "pictureProcess", "items": ["Picture"]})),
-                ("Picture Horizontal List", "insert.smartArt", json!({"kind": "pictureHList", "items": ["Picture"]})),
+                ("Picture List", "picture.layout", json!({"kind": "pictureList"})),
+                ("Picture Caption", "picture.layout", json!({"kind": "pictureCaption"})),
+                ("Picture Process", "picture.layout", json!({"kind": "pictureProcess"})),
+                ("Picture Horizontal List", "picture.layout", json!({"kind": "pictureHList"})),
             ],
         );
-        run(ui, "Selection Pane…", Icon::SelectionPane, "view.pane", json!({"pane": "selection"}));
-    });
-}
-
-pub(super) fn shape(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    row.group(RibbonGroup::new("shape.object", "Shape Styles", Icon::FormatBackground.id().into()), |ui| {
-        run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
-        text_styles(app, ui);
     });
 }
 
@@ -300,47 +190,97 @@ pub(super) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         menu(
             app,
             ui,
-            "ChartStylesGallery",
+            "Change Colors",
             Icon::ChartStyles,
-            &[
-                ("Colorful", "chart.options", json!({"palette": "colorful"})),
-                ("Monochrome", "chart.options", json!({"palette": "monochrome"})),
-            ],
+            &[("Colorful", "chart.options", json!({"palette": "colorful"})), ("Monochrome", "chart.options", json!({"palette": "monochrome"}))],
         );
     });
     row.group(RibbonGroup::new("chart.dataExtra", "Data", Icon::EditData.id().into()), |ui| {
         run(ui, "Switch Row/Column", Icon::SwitchRowCol, "chart.data", json!({"swap": true}));
-        run(ui, "Select Data…", Icon::EditData, "app.dialog", json!({"id": "chartData"}));
-        run(ui, "Refresh Data", Icon::EditData, "chart.data", json!({"refresh": true}));
     });
 }
 
 pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("chart.selection", "Current Selection", Icon::FormatBackground.id().into()), |ui| {
         run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
-        run(ui, "Format Selection", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
-        run(ui, "Reset to Match Style", Icon::ChartStyles, "chart.options", json!({"textColor": null}));
-        run(ui, "Selection Pane…", Icon::SelectionPane, "view.pane", json!({"pane": "selection"}));
+        run(ui, "Reset to Match Style", Icon::ChartStyles, "chart.series", json!({"series": null, "fill": null, "line": null}));
     });
-    row.group(RibbonGroup::new("chart.wordart", "WordArt Styles", Icon::TextEffects.id().into()), |ui| {
-        text_fill(app, ui);
-        text_effects(app, ui);
-        format_text(app, ui);
-        text_styles(app, ui);
-    });
-    row.group(RibbonGroup::new("chart.shapes", "Insert Shapes", Icon::Shapes.id().into()), |ui| {
-        let opener = Button::new(tl!("ShapesInsertGallery"))
-            .icon(Icon::Shapes.id())
-            .arrangement(Arrangement::Stacked)
-            .trailing_icon(DisclosureGlyph::menu_button())
-            .popup(PopupKind::Menu)
-            .show(ui);
-        Menu::new(tl!("ShapesInsertGallery")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
-            if let Some(preset) = shapes_gallery(ui, cx) {
-                let _ = app.run("tool.set", json!({"kind": "shape", "preset": preset}));
-                cx.request_close();
-            }
-        });
+    let series: Vec<String> = app
+        .session
+        .active()
+        .and_then(|d| {
+            d.selected_shapes().first().and_then(|s| match &s.kind {
+                deckcraft_model::ShapeKind::Chart(c) => Some(
+                    c.series
+                        .iter()
+                        .enumerate()
+                        .map(
+                            |(i, s)| {
+                                if s.name.is_empty() { crate::i18n::fmt(tl!("Series {n}"), &[("n", &(i + 1).to_string())]) } else { s.name.clone() }
+                            },
+                        )
+                        .collect(),
+                ),
+                _ => None,
+            })
+        })
+        .unwrap_or_default();
+    row.group(RibbonGroup::new("chart.shapeStyles", "Shape Styles", Icon::ShapeFill.id().into()), |ui| {
+        for (label, icon, field, none) in
+            [("Shape Fill", Icon::ShapeFill, "fill", "No Fill"), ("Shape Outline", Icon::ShapeOutline, "line", "No Outline")]
+        {
+            let opener = Button::new(tl!(label))
+                .icon(icon.id())
+                .arrangement(Arrangement::Stacked)
+                .enabled(!series.is_empty())
+                .trailing_icon(DisclosureGlyph::menu_button())
+                .popup(PopupKind::Menu)
+                .show(ui);
+            Menu::new(tl!(label)).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+                for (i, name) in series.iter().enumerate() {
+                    Menu::submenu_row(ui, name.clone(), |ui, _| {
+                        if MenuItem::command(CommandRef::with_params("chart.series", json!({"series": i, field: null})))
+                            .label(tl!("Automatic"))
+                            .show(ui)
+                            .ran
+                        {
+                            cx.request_close();
+                        }
+                        if MenuItem::command(CommandRef::with_params("chart.series", json!({"series": i, field: "none"})))
+                            .label(tl!(none))
+                            .show(ui)
+                            .ran
+                        {
+                            cx.request_close();
+                        }
+                        for (color, value) in [
+                            ("Theme Color 1", "accent1"),
+                            ("Theme Color 2", "accent2"),
+                            ("Theme Color 3", "accent3"),
+                            ("Theme Color 4", "accent4"),
+                            ("Theme Color 5", "accent5"),
+                            ("Theme Color 6", "accent6"),
+                            ("Black", "#000000"),
+                            ("White", "#FFFFFF"),
+                            ("Red", "#C00000"),
+                            ("Orange", "#ED7D31"),
+                            ("Yellow", "#FFC000"),
+                            ("Green", "#548235"),
+                            ("Blue", "#2E75B6"),
+                            ("Purple", "#7030A0"),
+                        ] {
+                            if MenuItem::command(CommandRef::with_params("chart.series", json!({"series": i, field: value})))
+                                .label(tl!(color))
+                                .show(ui)
+                                .ran
+                            {
+                                cx.request_close();
+                            }
+                        }
+                    });
+                }
+            });
+        }
     });
 }
 
@@ -473,20 +413,64 @@ fn format_text(app: &mut SlideApp, ui: &mut egui::Ui) {
     }
 }
 
-fn text_styles(app: &mut SlideApp, ui: &mut egui::Ui) {
-    let opener = Button::new(tl!("TextStylesGallery"))
-        .icon(Icon::TextEffects.id())
-        .arrangement(Arrangement::Stacked)
-        .trailing_icon(DisclosureGlyph::menu_button())
-        .popup(PopupKind::Menu)
-        .show(ui);
-    Menu::new(tl!("TextStylesGallery")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
-        for (label, color, bold) in [("Fill - Dark", "#1F4E79", true), ("Fill - Accent", "#2E75B6", false), ("Fill - Black", "#000000", true)] {
-            if MenuItem::new(tl!(label)).show(ui).ran {
-                let _ = app.run("format.color", json!({"color": color}));
-                let _ = app.run("format.bold", json!({"on": bold}));
-                cx.request_close();
-            }
+/// The buttons of tab `tab` whose feature the app does not have yet.
+fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
+    match tab {
+        "Home" => {
+            &[("Add-ins", Icon::More), ("Design Suggestions", Icon::DesignIdeas), ("Dictate", Icon::Record), ("Office Clipboard…", Icon::Paste)]
+        }
+        "Insert" => &[
+            ("Screenshot", Icon::Screenshot),
+            ("3D Models", Icon::Models3d),
+            ("Cameo", Icon::Cameo),
+            ("Object…", Icon::Object),
+            ("Screen Recording…", Icon::ScreenRecording),
+        ],
+        "Draw" => &[("Ink to Text", Icon::InkToText), ("Ink to Math", Icon::InkToMath), ("Can't Repeat", Icon::Redo)],
+        "Design" => &[("Design Suggestions", Icon::DesignIdeas)],
+        "Slide Show" => &[
+            ("Record", Icon::Record),
+            ("Always Use Subtitles", Icon::Subtitles),
+            ("Subtitle Settings", Icon::Subtitles),
+            ("Keep Slides Updated", Icon::SetUpShow),
+            ("Rehearse with Coach", Icon::Coach),
+        ],
+        "Record" => &[
+            ("Cameo", Icon::Cameo),
+            ("Screen Recording", Icon::ScreenRecording),
+            ("Clear Recording", Icon::Record),
+            ("Preview", Icon::Play),
+            ("Reset to Cameo", Icon::Cameo),
+        ],
+        "Review" => &[("Show Changes", Icon::Compare)],
+        "View" => &[("Arrange All", Icon::NewWindow), ("Cascade", Icon::NewWindow), ("Move Split", Icon::More), ("Macros", Icon::Macros)],
+        "Help" => &[
+            ("Contact Support", Icon::Help),
+            ("Feedback", Icon::Help),
+            ("Show Training", Icon::Help),
+            ("What's New", Icon::Help),
+            ("Get PowerPoint Mobile App", Icon::Help),
+        ],
+        "Picture Format" => &[("Edit Picture", Icon::ChangePicture)],
+        _ => &[],
+    }
+}
+
+/// The grey buttons at the end of a tab, for features still to be built.
+pub(super) fn not_built_yet(row: &mut RibbonRow<'_>, tab: &str) {
+    let buttons = unbuilt(tab);
+    if buttons.is_empty() {
+        return;
+    }
+    row.group(RibbonGroup::new("notBuiltYet", tl!("Not built yet"), Icon::More.id().into()), |ui| {
+        for (label, icon) in buttons {
+            let label = crate::i18n::t_flat(label);
+            Button::new(label.clone())
+                .icon(icon.id())
+                .arrangement(Arrangement::Stacked)
+                .enabled(false)
+                .tooltip(TooltipSpec::new(label).disabled_text(tl!("Not built yet")))
+                .show(ui);
         }
     });
 }

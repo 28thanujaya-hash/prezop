@@ -26,7 +26,7 @@ pub use album::{
 };
 use album::{photo_album, photo_album_edit};
 pub use chart::chart_type;
-use chart::{chart, chart_axis_title, chart_data, chart_options, chart_type_cmd};
+use chart::{chart, chart_axis_title, chart_data, chart_options, chart_series, chart_type_cmd};
 use links::{action_button, hyperlink, shape_action};
 pub use picture::content_type;
 pub(crate) use picture::media_bytes;
@@ -143,6 +143,15 @@ pub fn specs() -> Vec<CommandSpec> {
             "{title?: string|null, legend?: b|t|l|r|null, dataLabels?: bool, gridlines?: bool, axisMin?: n|null, axisMax?: n|null (the value axis' bounds; null: automatic), palette?, binCount?: n|null, binSize?: n|null, subtotals?: [point index], quartiles?: exclusive|inclusive, upDownBars?: bool, textColor?: #RRGGBB|accent1..6|tx1…|null (title, axes, legend and labels; null for PowerPoint's default: the theme's text colour at 65 % plus 35 %, 595959 on a light theme), gapWidth?: 0-500 (whole percent of a bar's width between the bars of neighbouring categories), id?}",
             has_selection,
             chart_options
+        ),
+        cmd!(
+            "chart.series",
+            "Format Data Series",
+            ["Format", "Shape Styles"],
+            None,
+            "{series?: n (0-based; none or null: every series), fill?: colour|none|null (null: the chart's own colour), line?: colour|none|null, width?: pt (the line's width), id?}",
+            has_selection,
+            chart_series
         ),
         cmd!(
             "chart.axisTitle",

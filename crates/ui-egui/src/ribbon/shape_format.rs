@@ -174,7 +174,7 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             Menu::new(tl!("Shape Effects")).opened_by(&response.response, Trigger::Click).show(ui, |ui, cx| effects_menu(app, ui, cx));
         });
     });
-    row.group(RibbonGroup::new("shapeFormat.wordArt", "Decorative Text Styles", Icon::TextEffects.id().into()), |ui| {
+    row.group(RibbonGroup::new("shapeFormat.wordArt", "WordArt Styles", Icon::TextEffects.id().into()), |ui| {
         Stack::new().show(ui, |ui, _| {
             let response = Button::new(tl!("Text Fill"))
                 .icon(Icon::TextFill.id())
@@ -240,7 +240,6 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
-    super::missing::shape(app, row);
 }
 
 fn apply_text_color(app: &mut SlideApp, command: &str, pick: Option<deckcraft_model::ColorRef>) {

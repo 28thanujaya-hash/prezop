@@ -233,14 +233,7 @@ fn timing_group(app: &mut SlideApp, row: &mut RibbonRow<'_>, cur: Option<&deckcr
 }
 
 /// The Timing group's labelled Start, Duration and Delay fields over the current animation `cur`.
-fn timing(
-    app: &mut SlideApp,
-    ui: &mut Ui,
-    cur: Option<&deckcraft_model::Animation>,
-    starts: &[Entry<String>],
-    start: &str,
-    index: Option<usize>,
-) {
+fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Animation>, starts: &[Entry<String>], start: &str, index: Option<usize>) {
     let mut params = |key: &str, value: serde_json::Value| {
         let mut body = serde_json::Map::new();
         if let Some(index) = index {
@@ -434,7 +427,8 @@ mod tests {
         let first = session.execute("shape.insert", &json!({"preset": "rect", "rect": [40.0, 40.0, 80.0, 60.0]})).unwrap()["id"].as_u64().unwrap();
         session.execute("edit.select", &json!({"ids": [first]})).unwrap();
         session.execute("animation.add", &json!({"effect": "fade", "class": "entrance"})).unwrap();
-        let second = session.execute("shape.insert", &json!({"preset": "ellipse", "rect": [140.0, 40.0, 80.0, 60.0]})).unwrap()["id"].as_u64().unwrap();
+        let second =
+            session.execute("shape.insert", &json!({"preset": "ellipse", "rect": [140.0, 40.0, 80.0, 60.0]})).unwrap()["id"].as_u64().unwrap();
         session.execute("edit.select", &json!({"ids": [second]})).unwrap();
         session.execute("animation.add", &json!({"effect": "zoom", "class": "entrance"})).unwrap();
         let mut h = crate::test_harness::harness_with(

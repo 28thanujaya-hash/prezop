@@ -5,7 +5,7 @@ use craft::keymap::CommandRef;
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use craft::pages::ui::TableSizePicker;
 use craft::ui::buttons::{Arrangement, Button, SplitButton, SplitMenu};
-use craft::ui::contract::{Bind, BodyCx, Entry, MemoKey, MemoProps, Props as _, Show as _, ShowContainer as _, TooltipSpec, Trigger};
+use craft::ui::contract::{Bind, BodyCx, Entry, MemoKey, MemoProps, Props as _, Show as _, ShowContainer as _, Trigger};
 use craft::ui::display::Divider;
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::pickers::{IconPicker, IconPickerGroup, IconPickerGroups, IconPickerItem, IconPickerSearch};
@@ -71,12 +71,6 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("pictures", tl!("Images"), Icon::Picture.id().into()), |ui| {
         Button::command("app.insertPictureDialog").label(tl!("Pictures")).icon(Icon::Picture.id()).arrangement(Arrangement::Stacked).show(ui);
         photo_album_button(app, ui);
-        Button::new(tl!("Screenshot"))
-            .icon(Icon::Screenshot.id())
-            .arrangement(Arrangement::Stacked)
-            .enabled(false)
-            .tooltip(TooltipSpec::new(tl!("Screenshot")).disabled_text(tl!("Screenshot (not available yet)")))
-            .show(ui);
     });
     row.group(RibbonGroup::new("illustrations", "Illustrations", Icon::Shapes.id().into()), |ui| {
         let shapes = Button::new(tl!("Shapes"))
@@ -102,7 +96,7 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             icons_popup(app, ui, cx);
         });
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "smartart"})))
-            .label(tl!("Diagram"))
+            .label(tl!("SmartArt"))
             .icon(Icon::SmartArt.id())
             .arrangement(Arrangement::Stacked)
             .show(ui);
@@ -183,7 +177,7 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         Menu::new(tl!("WordArt")).opened_by(&decorative.response, Trigger::Click).show(ui, |ui, _| {
             for style in 0..6 {
                 MenuItem::command(CommandRef::with_params("insert.wordArt", json!({"style": style})))
-                    .label(crate::i18n::fmt(tl!("Decorative Text style {n}"), &[("n", (style + 1).to_string().as_str())]))
+                    .label(crate::i18n::fmt(tl!("WordArt style {n}"), &[("n", (style + 1).to_string().as_str())]))
                     .show(ui);
             }
         });
@@ -203,7 +197,6 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         Button::command("app.insertVideoDialog").label(tl!("Video")).icon(Icon::Video.id()).arrangement(Arrangement::Stacked).show(ui);
         Button::command("app.insertAudioDialog").label(tl!("Audio")).icon(Icon::Audio.id()).arrangement(Arrangement::Stacked).show(ui);
     });
-    super::missing::insert(app, row);
 }
 
 fn icons_popup(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {

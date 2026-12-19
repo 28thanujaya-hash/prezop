@@ -36,8 +36,6 @@ pub(crate) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         ToggleButton::command("view.ruler").label(tl!("Ruler")).icon(Icon::Ruler.id()).arrangement(Arrangement::Stacked).show(ui);
     });
     row.group(RibbonGroup::new("pens", tl!("Pens"), Icon::Pen.id().into()), |ui| {
-        let pen = ToolKind::Ink { mode: "pen".into(), color: deckcraft_color::Rgba::rgb(20, 20, 20), width: 1.5 };
-        ToggleButton::command(states::tool_ref(&pen, false)).label(tl!("Pen")).icon(Icon::Pen.id()).arrangement(Arrangement::Stacked).show(ui);
         for (icon, label, kind) in pens() {
             ToggleButton::command(states::tool_ref(&kind, false)).label(tl!(label)).icon(icon.id()).arrangement(Arrangement::Stacked).show(ui);
         }
@@ -55,16 +53,6 @@ pub(crate) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let select = states::tool_ref(&ToolKind::Select, false);
             let _ = app.run(&select.id, select.params);
             let _ = app.run("draw.inkToShape", json!({}));
-        }
-        for (icon, label, reason) in
-            [(Icon::InkToText, "Ink to Text", "Ink to Text (coming soon)"), (Icon::InkToMath, "Ink to Math", "Ink to Math (coming soon)")]
-        {
-            Button::new(crate::i18n::t_flat(label))
-                .icon(icon.id())
-                .arrangement(Arrangement::Stacked)
-                .enabled(false)
-                .tooltip(TooltipSpec::new(crate::i18n::t_flat(label)).disabled_text(tl!(reason)))
-                .show(ui);
         }
     });
     super::missing::draw(app, row);

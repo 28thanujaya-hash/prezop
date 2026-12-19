@@ -340,6 +340,67 @@ pub(super) fn set_picture(s: &mut Session, p: &Value) -> Result<Value> {
     })
 }
 
+/// Why Picture Layout is off: it needs a picture, not one that is inside a group.
+pub(super) fn has_picture(s: &Session) -> std::result::Result<(), String> {
+    let found = s.doc().is_ok_and(|st| {
+        current_shapes(&st.doc, &st.selection)
+            .is_some_and(|all| all.iter().any(|x| st.selection.shapes.contains(&x.id) && matches!(x.kind, ShapeKind::Picture { .. })))
+    });
+    if found { Ok(()) } else { Err("select a picture first".into()) }
+}
+
+/// Picture Format › Picture Layout: the selected pictures, put in the placeholders of a new
+/// diagram that takes their place on the slide. One undo step.
+pub(super) fn picture_layout(s: &mut Session, p: &Value) -> Result<Value> {
+    const CMD: &str = "picture.layout";
+    let kind = str_param(p, "kind").unwrap_or("pictureList");
+    if !matches!(kind, "pictureList" | "pictureCaption" | "pictureProcess" | "pictureHList") {
+        return Err(bad(CMD, "unknown picture layout"));
+    }
+    let id = s.edit(|doc, sel| {
+        let shapes = current_shapes(doc, sel).ok_or_else(|| bad(CMD, "no slide"))?;
+        let picked: Vec<(ShapeId, String, deckcraft_model::MediaId, Option<Xfrm>)> = shapes
+            .iter()
+            .filter(|x| sel.shapes.contains(&x.id))
+            .filter_map(|x| match &x.kind {
+                ShapeKind::Picture { fill } => Some((x.id, x.descr.clone(), fill.media, x.xfrm)),
+                _ => None,
+            })
+            .collect();
+        let Some(first) = picked.first() else { return Err(bad(CMD, "select a picture first")) };
+        // The box of the one picture; several get the place a new diagram does.
+        let size = doc.slide_size;
+        let area = match (picked.len(), first.3) {
+            (1, Some(x)) => Xfrm::new(x.x, x.y, x.w, x.h),
+            _ => Xfrm::new(size.width * 0.1, size.height * 0.28, size.width * 0.8, size.height * 0.6),
+        };
+        let mut nodes: Vec<DiagramNode> = picked
+            .iter()
+            .map(|(_, text, media, _)| DiagramNode { text: text.clone(), level: 0, picture: Some(*media), assistant: false, title: String::new() })
+            .collect();
+        normalize(&mut nodes);
+        let d = Diagram { kind: kind.into(), nodes, ..Default::default() };
+        let children = regenerate(CMD, doc, &d, area)?;
+        let id = ShapeId(doc.alloc_id().ok_or_else(|| bad(CMD, NO_ID_SPACE))?);
+        let g = Shape {
+            id,
+            name: format!("Diagram ({kind})"),
+            xfrm: Some(area),
+            kind: ShapeKind::Group { children, child: area },
+            diagram: Some(d),
+            ..Default::default()
+        };
+        let shapes = crate::shapes_mut(doc, sel).ok_or_else(|| bad(CMD, "no slide"))?;
+        let at = shapes.iter().position(|x| x.id == first.0).unwrap_or(shapes.len());
+        shapes.insert(at, g);
+        shapes.retain(|x| !picked.iter().any(|(id, ..)| *id == x.id));
+        sel.shapes = vec![id];
+        sel.text = None;
+        Ok(id)
+    })?;
+    Ok(regenerated(s, id))
+}
+
 /// The answer of a command that regenerated a graphic's shapes: the group's id and its new children's ids.
 fn regenerated(s: &Session, gid: ShapeId) -> Value {
     let kids: Vec<u32> = match s.doc().ok().and_then(|st| st.shape(gid).map(|g| g.kind.clone())) {

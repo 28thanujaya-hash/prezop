@@ -26,7 +26,8 @@ mod nodes;
 mod paint;
 
 use edit::{
-    add_node, change_colors, change_layout, change_style, demote, from_text, nodes, promote, remove_node, set_nodes, set_picture, to_shapes, to_text,
+    add_node, change_colors, change_layout, change_style, demote, from_text, has_picture, nodes, picture_layout, promote, remove_node, set_nodes,
+    set_picture, to_shapes, to_text,
 };
 pub use edit::{insert, selected};
 pub use nodes::{add, demote_node, nodes_from_lines, normalize, promote_node, remove};
@@ -273,6 +274,15 @@ pub fn specs() -> Vec<CommandSpec> {
             "{id?, index, data?: base64 | path?: string | reset?: bool} (the node's picture placeholder in picture layouts)",
             has_diagram,
             set_picture
+        ),
+        cmd!(
+            "picture.layout",
+            "Picture Layout",
+            ["Picture Format", "Picture Styles"],
+            None,
+            "{kind?: pictureList|pictureCaption|pictureProcess|pictureHList} → {id} (the selected pictures become one diagram that shows them)",
+            has_picture,
+            picture_layout
         ),
         cmd!(
             "smartArt.style",

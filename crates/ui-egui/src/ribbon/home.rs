@@ -474,8 +474,11 @@ pub(crate) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("home.drawing", Word::plain(tl!("Drawing")), Icon::Shapes.id().into()), |ui| drawing(app, ui));
     row.group(RibbonGroup::new("home.editing", Word::plain(tl!("Editing")), Icon::Search.id().into()), |ui| {
         Stack::new().gap(Gap::None).show(ui, |ui, _| {
-            Button::command("app.find").label(Word::plain(tl!("Find"))).icon(Icon::Search.id()).show(ui);
-            Button::command("app.replace").label(Word::plain(tl!("Replace"))).icon(Icon::Spelling.id()).show(ui);
+            // Find and Replace share a row, so Select is the third row and not a fourth.
+            Row::new().gap(Gap::Tight).show(ui, |ui, _| {
+                Button::command("app.find").label(Word::plain(tl!("Find"))).icon(Icon::Search.id()).show(ui);
+                Button::command("app.replace").label(Word::plain(tl!("Replace"))).icon(Icon::Spelling.id()).show(ui);
+            });
             if Button::new(Word::plain(tl!("Replace Fonts...")))
                 .icon(Icon::Fonts.id())
                 .enabled(commands::resolve(ui.ctx(), "font.replace").enabled)

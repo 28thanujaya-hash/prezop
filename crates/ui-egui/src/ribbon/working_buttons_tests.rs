@@ -1,0 +1,79 @@
+//! Every enabled ribbon button does something: an unbuilt feature is grey, the new chart and
+//! picture choices change the slide, and Switch Windows brings the picked presentation forward.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use deckcraft_engine::Session;
+use deckcraft_model::ShapeKind;
+use deckcraft_model::style::Fill;
+use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable as _;
+use serde_json::json;
+
+use crate::{Services, SlideApp};
+
+fn harness(s: Session, tab: &str) -> Harness<'static, SlideApp> {
+    let mut h = crate::test_harness::harness_with(s, Services::default(), Harness::builder().with_size(egui::vec2(1800.0, 900.0)), |_| {});
+    h.state_mut().ui.tab = tab.into();
+    h.run_steps(3);
+    h
+}
+
+fn blank() -> Session {
+    let mut s = Session::with_new();
+    s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+    s
+}
+
+fn click(h: &mut Harness<'_, SlideApp>, label: &str) {
+    h.get_by_label(label).click();
+    h.run_steps(3);
+}
+
+/// What the app cannot do yet stays on the ribbon in grey, so the missing work can be seen, and no
+/// button only answers with a message.
+#[test]
+fn unbuilt_features_stay_on_the_ribbon_in_grey() {
+    use egui_kittest::kittest::NodeT as _;
+    assert!(!include_str!("missing.rs").contains("app.notice"), "a button that only shows a message is not a working button");
+    for (tab, label) in
+        [("Insert", "3D Models"), ("Draw", "Ink to Math"), ("Slide Show", "Rehearse with Coach"), ("Record", "Cameo"), ("View", "Macros")]
+    {
+        let mut h = harness(blank(), tab);
+        h.set_size(egui::vec2(6000.0, 900.0));
+        h.run_steps(3);
+        assert!(h.get_by_label(label).accesskit_node().is_disabled(), "{tab} > {label} cannot be pressed");
+    }
+}
+
+#[test]
+fn shape_fill_colours_one_series_of_the_chart() {
+    let mut s = blank();
+    s.execute("insert.chart", &json!({"type": "column"})).unwrap();
+    let mut h = harness(s, "Format");
+    let name = match &h.state().session.active().unwrap().selected_shapes()[0].kind {
+        ShapeKind::Chart(c) => c.series[0].name.clone(),
+        _ => panic!("the new chart is selected"),
+    };
+    click(&mut h, "Shape Fill");
+    click(&mut h, &name);
+    click(&mut h, "Red");
+    let doc = h.state().session.active().unwrap();
+    let ShapeKind::Chart(c) = &doc.selected_shapes()[0].kind else { panic!("still a chart") };
+    assert!(matches!(c.series[0].fill, Some(Fill::Solid { .. })));
+    assert_eq!(c.series[1].fill, None, "the other series keeps its colour");
+}
+
+#[test]
+fn switch_windows_brings_the_picked_presentation_forward() {
+    let mut s = Session::with_new();
+    s.execute("file.new", &json!({})).unwrap();
+    assert_eq!(s.documents().len(), 2);
+    s.set_active(1);
+    s.doc_mut().unwrap().title = "Second deck".into();
+    s.set_active(0);
+    let mut h = harness(s, "View");
+    click(&mut h, "Switch Windows");
+    h.get_all_by_label("Second deck").last().unwrap().click();
+    h.run_steps(3);
+    assert_eq!(h.state().session.active_index(), Some(1));
+}

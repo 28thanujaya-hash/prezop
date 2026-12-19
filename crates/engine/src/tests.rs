@@ -9607,3 +9607,50 @@ fn insert_smartart_answers_the_generated_shape_ids() {
     assert!(!kids.is_empty(), "{r}");
     assert_eq!(r["ids"], json!(kids), "{r}");
 }
+
+#[test]
+fn picture_layout_puts_the_selected_picture_in_the_diagram() {
+    use deckcraft_model::ShapeKind;
+    const PNG: &[u8] = &[
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+        0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf,
+        0xc0, 0xf0, 0x1f, 0x00, 0x05, 0x00, 0x01, 0xff, 0x89, 0x99, 0x3d, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60,
+        0x82,
+    ];
+    let mut s = Session::with_new();
+    s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+    assert!(s.execute("picture.layout", &json!({})).is_err(), "no picture is selected");
+    s.execute("insert.picture", &json!({"data": cmd::base64_encode(PNG), "name": "a.png", "rect": [100, 100, 400, 200]})).unwrap();
+    let media = match &s.doc().unwrap().selected_shapes()[0].kind {
+        ShapeKind::Picture { fill } => fill.media,
+        _ => panic!("a picture"),
+    };
+    s.execute("picture.layout", &json!({"kind": "pictureCaption"})).unwrap();
+    let st = s.doc().unwrap();
+    assert_eq!(st.shapes().len(), 1, "the diagram takes the picture's place");
+    let d = st.selected_shapes()[0].diagram.clone().unwrap();
+    assert_eq!((d.kind.as_str(), d.nodes.len(), d.nodes[0].picture), ("pictureCaption", 1, Some(media)));
+    s.execute("edit.undo", &json!({})).unwrap();
+    assert!(matches!(s.doc().unwrap().shapes()[0].kind, ShapeKind::Picture { .. }), "one undo brings the picture back");
+}
+
+#[test]
+fn chart_series_fill_and_outline_go_to_the_named_series() {
+    use deckcraft_model::ShapeKind;
+    use deckcraft_model::style::Fill;
+    let series = |s: &Session| match &s.doc().unwrap().selected_shapes()[0].kind {
+        ShapeKind::Chart(c) => c.series.clone(),
+        _ => panic!("a chart"),
+    };
+    let mut s = Session::with_new();
+    s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+    s.execute("insert.chart", &json!({"type": "column"})).unwrap();
+    s.execute("chart.series", &json!({"series": 1, "fill": "#C00000", "line": "none"})).unwrap();
+    let now = series(&s);
+    assert!(now[0].fill.is_none() && matches!(now[1].fill, Some(Fill::Solid { .. })));
+    assert!(matches!(now[1].line.as_ref().unwrap().fill, Some(Fill::None)));
+    s.execute("chart.series", &json!({"fill": null, "line": null})).unwrap();
+    assert!(series(&s).iter().all(|x| x.fill.is_none() && x.line.is_none()));
+    assert!(s.execute("chart.series", &json!({"series": 99, "fill": "#C00000"})).is_err());
+    assert!(s.execute("chart.series", &json!({"fill": "no colour"})).is_err());
+}

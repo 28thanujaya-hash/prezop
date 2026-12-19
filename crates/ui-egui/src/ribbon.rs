@@ -102,11 +102,10 @@ fn contextual(app: &SlideApp) -> Vec<&'static str> {
 const DIAGRAM_TAB_ID: &str = "SmartArt Design";
 
 fn tab_label(id: &str) -> &str {
-    if id == DIAGRAM_TAB_ID { "Diagram Design" } else { id }
+    id
 }
 
-const TABS: [&str; 11] =
-    ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View", "Help"];
+const TABS: [&str; 11] = ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View", "Help"];
 
 /// A ribbon tab's stable identity, independent of its displayed words.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -207,30 +206,35 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
         .look(RibbonLook::new(30, 17).tabs(3).row(22).arrow(10).one_line(8).body(RibbonBody::Card).untitled().fit(RibbonFit::Scroll))
         .minimised(Bind::bound(&mut collapsed))
         .context_menu(&mut menu)
-        .show(ui, |row, key| match key {
-            TabKey::Tab("Home") => home(app, row),
-            TabKey::Tab("Insert") => insert(app, row),
-            TabKey::Tab("Draw") => draw(app, row),
-            TabKey::Tab("Design") => design(app, row),
-            TabKey::Tab("Transitions") => transitions(app, row),
-            TabKey::Tab("Animations") => animations(app, row),
-            TabKey::Tab("Slide Show") => slide_show(app, row),
-            TabKey::Tab("Record") => record(app, row),
-            TabKey::Tab("Review") => review(app, row),
-            TabKey::Tab("View") => view(app, row),
-            TabKey::Tab("Help") => missing::help(app, row),
-            TabKey::Tab("Shape Format") => shape_format(app, row),
-            TabKey::Tab("Picture Format") => picture_format(app, row),
-            TabKey::Tab("Table Design") => table_design(app, row),
-            TabKey::Tab("Layout") => table_layout(app, row),
-            TabKey::Tab("Chart Design") => chart_design(app, row),
-            TabKey::Tab("Format") => chart_format(app, row),
-            TabKey::Tab(DIAGRAM_TAB_ID) => smartart_design(app, row),
-            TabKey::Tab("Playback") => playback(app, row),
-            TabKey::Tab("Slide Master") => slide_master(app, row),
-            TabKey::Tab("Handout Master") => handout_master(app, row),
-            TabKey::Tab("Notes Master") => notes_master(app, row),
-            TabKey::File | TabKey::Tab(_) => {}
+        .show(ui, |row, key| {
+            match key {
+                TabKey::Tab("Home") => home(app, row),
+                TabKey::Tab("Insert") => insert(app, row),
+                TabKey::Tab("Draw") => draw(app, row),
+                TabKey::Tab("Design") => design(app, row),
+                TabKey::Tab("Transitions") => transitions(app, row),
+                TabKey::Tab("Animations") => animations(app, row),
+                TabKey::Tab("Slide Show") => slide_show(app, row),
+                TabKey::Tab("Record") => record(app, row),
+                TabKey::Tab("Review") => review(app, row),
+                TabKey::Tab("View") => view(app, row),
+                TabKey::Tab("Help") => missing::help(app, row),
+                TabKey::Tab("Shape Format") => shape_format(app, row),
+                TabKey::Tab("Picture Format") => picture_format(app, row),
+                TabKey::Tab("Table Design") => table_design(app, row),
+                TabKey::Tab("Layout") => table_layout(app, row),
+                TabKey::Tab("Chart Design") => chart_design(app, row),
+                TabKey::Tab("Format") => chart_format(app, row),
+                TabKey::Tab(DIAGRAM_TAB_ID) => smartart_design(app, row),
+                TabKey::Tab("Playback") => playback(app, row),
+                TabKey::Tab("Slide Master") => slide_master(app, row),
+                TabKey::Tab("Handout Master") => handout_master(app, row),
+                TabKey::Tab("Notes Master") => notes_master(app, row),
+                TabKey::File | TabKey::Tab(_) => {}
+            }
+            if let TabKey::Tab(id) = key {
+                missing::not_built_yet(row, id);
+            }
         });
     if collapsed != app.ui.ribbon_collapsed {
         app.ui.ribbon_collapsed = collapsed;
@@ -266,6 +270,8 @@ mod master_layout_tests;
 
 #[cfg(test)]
 mod align_tests;
+#[cfg(test)]
+mod working_buttons_tests;
 
 #[cfg(test)]
 mod drawtable_tests;
@@ -351,7 +357,7 @@ mod feature_name_tests {
         h.run_steps(3);
         let response = reply.try_recv().expect("the tab request was answered");
         assert!(response["ok"].as_bool().unwrap_or(false), "{response}");
-        let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, "Diagram Design");
+        let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, "SmartArt Design");
         assert!(tab.accesskit_node().is_selected().unwrap_or(false), "the saved key must select the renamed tab");
         assert_eq!(h.state().ui.tab, saved, "display words must not replace the saved key");
     }

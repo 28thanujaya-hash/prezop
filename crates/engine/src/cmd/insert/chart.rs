@@ -156,8 +156,7 @@ fn swap_chart(c: &mut Chart) {
     if c.series.is_empty() {
         return;
     }
-    let names: Vec<String> =
-        c.series.iter().map(|s| if s.name.is_empty() { "Series".to_string() } else { s.name.clone() }).collect();
+    let names: Vec<String> = c.series.iter().map(|s| if s.name.is_empty() { "Series".to_string() } else { s.name.clone() }).collect();
     let rows = c.categories.len().max(c.series.iter().map(|s| s.values.len().max(s.x_values.len()).max(s.sizes.len())).max().unwrap_or(0));
     let mut series = Vec::with_capacity(rows);
     for i in 0..rows {
@@ -269,6 +268,55 @@ fn apply_subtotals_and_bars(c: &mut deckcraft_model::chart::Chart, p: &Value, su
         c.inclusive_quartiles = q.eq_ignore_ascii_case("inclusive");
         c.raw = None;
     }
+}
+
+/// Format › Shape Fill and Shape Outline of one data series, or of all of them.
+pub(super) fn chart_series(s: &mut Session, p: &Value) -> Result<Value> {
+    use deckcraft_model::style::{Fill, Line};
+    const CMD: &str = "chart.series";
+    let only = match p.get("series") {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(v.as_u64().and_then(|n| usize::try_from(n).ok()).ok_or_else(|| bad(CMD, "`series` is a number from 0"))?),
+    };
+    // Not named: kept. Null: automatic. "none": drawn without it.
+    let paint = |key: &str| -> Result<Option<Option<Fill>>> {
+        match p.get(key) {
+            None => Ok(None),
+            Some(Value::Null) => Ok(Some(None)),
+            Some(Value::String(v)) if v == "none" => Ok(Some(Some(Fill::None))),
+            Some(v) => color_value(v).map(|c| Some(Some(Fill::solid(c)))).ok_or_else(|| bad(CMD, format!("`{key}` is a colour, none or null"))),
+        }
+    };
+    let (fill, line) = (paint("fill")?, paint("line")?);
+    let width = match p.get("width") {
+        None => None,
+        Some(v) => Some(v.as_f64().filter(|w| w.is_finite() && (0.0..=1584.0).contains(w)).ok_or_else(|| bad(CMD, "`width` is a number of points"))?),
+    };
+    with_chart(s, p, CMD, |c| {
+        if only.is_some_and(|i| i >= c.series.len()) {
+            return Err(bad(CMD, "no such series"));
+        }
+        for (_, series) in c.series.iter_mut().enumerate().filter(|(i, _)| only.is_none_or(|n| n == *i)) {
+            if let Some(f) = &fill {
+                series.fill.clone_from(f);
+                // A pie's slices each carry a colour of their own, which would hide the series'.
+                series.point_fills.clear();
+            }
+            match &line {
+                Some(Some(f)) => series.line.get_or_insert_with(Line::default).fill = Some(f.clone()),
+                Some(None) => series.line = None,
+                None => {}
+            }
+            if let Some(w) = width {
+                series.line.get_or_insert_with(Line::default).width = Some(w);
+            }
+        }
+        if fill.as_ref().is_some_and(Option::is_some) {
+            c.vary_colors = false;
+        }
+        c.raw = None;
+        Ok(())
+    })
 }
 
 pub(super) fn chart_options(s: &mut Session, p: &Value) -> Result<Value> {

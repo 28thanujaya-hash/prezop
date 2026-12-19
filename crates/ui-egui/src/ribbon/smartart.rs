@@ -103,7 +103,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         });
     });
-    row.group(RibbonGroup::new("diagram.styles", "Diagram Styles", Icon::SmartArt.id().into()), |ui| {
+    row.group(RibbonGroup::new("diagram.styles", "SmartArt Styles", Icon::SmartArt.id().into()), |ui| {
         let opener = Button::new(tl!("Change Colors"))
             .icon(Icon::ChangeChartType.id())
             .trailing_icon(DisclosureGlyph::menu_button())
@@ -119,7 +119,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         if let Some(colors) = Menu::new(tl!("Change Colors")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
             let _ = app.run("smartArt.colors", json!({"id": gid, "colors": colors}));
         }
-        let opener = Button::new(tl!("Diagram Styles"))
+        let opener = Button::new(tl!("SmartArt Styles"))
             .icon(Icon::SmartArt.id())
             .trailing_icon(DisclosureGlyph::menu_button())
             .enabled(menu_enabled(ui, "smartArt.style"))
@@ -132,7 +132,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
             entries.push(Entry::new(key, label).checked(style == key || (style.is_empty() && key == "flat")));
         }
-        if let Some(style) = Menu::new(tl!("Diagram Styles")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
+        if let Some(style) = Menu::new(tl!("SmartArt Styles")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
             let _ = app.run("smartArt.style", json!({"id": gid, "style": style}));
         }
     });
