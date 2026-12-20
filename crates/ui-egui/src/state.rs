@@ -83,6 +83,8 @@ pub struct UiState {
     pub grayscale: crate::textures::Tone,
     /// Review ▸ Hide Ink: ink strokes stay in the file and are left out of the editing picture.
     pub hide_ink: bool,
+    /// Comments by other people that were seen here ([`crate::panels::comments::comment_key`]), newest last.
+    pub read_comments: Vec<u64>,
     /// Table Layout ▸ View Gridlines.
     #[serde(default = "table_gridlines_on")]
     pub table_gridlines: bool,
@@ -130,6 +132,7 @@ impl Default for UiState {
             smartart_row: 0,
             grayscale: crate::textures::Tone::Color,
             hide_ink: false,
+            read_comments: Vec::new(),
             table_gridlines: true,
             table_lock_aspect: false,
             paper_landscape: false,

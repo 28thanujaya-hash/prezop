@@ -150,9 +150,19 @@ fn link(app: &mut SlideApp, ui: &mut egui::Ui, label: &'static str, url: &str) {
     }
 }
 
-pub(super) fn review(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+pub(super) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("review.ink", "Ink", Icon::Pen.id().into()), |ui| {
         ToggleButton::command("review.hideInk").icon(Icon::EyeOff.id()).label(tl!("Hide Ink")).arrangement(Arrangement::Stacked).show(ui);
+    });
+    let unread = !crate::panels::comments::unread(app).is_empty();
+    row.group(RibbonGroup::new("review.read", "Comments", Icon::NewComment.id().into()), |ui| {
+        Button::command("comment.markAllRead")
+            .icon(Icon::NewComment.id())
+            .label(tl!("Mark All as Read"))
+            .arrangement(Arrangement::Stacked)
+            .enabled(unread)
+            .tooltip(TooltipSpec::new(tl!("Mark All as Read")).disabled_text(tl!("Every comment here is read")))
+            .show(ui);
     });
 }
 
@@ -630,7 +640,7 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
         "Record" => {
             &[("Cameo", Icon::Cameo), ("Screen Recording", Icon::ScreenRecording), ("Export to Video", Icon::Export), ("Reset to Cameo", Icon::Cameo)]
         }
-        "Review" => &[("Show Changes", Icon::Compare), ("Mark All as Read", Icon::NewComment)],
+        "Review" => &[("Show Changes", Icon::Compare)],
         "View" => &[("Arrange All", Icon::NewWindow), ("Cascade", Icon::NewWindow), ("Move Split", Icon::More), ("Macros", Icon::Macros)],
         "Help" => &[("Show Training", Icon::Help), ("Get PowerPoint Mobile App", Icon::Help)],
         "Picture Format" => &[("Edit Picture", Icon::ChangePicture)],

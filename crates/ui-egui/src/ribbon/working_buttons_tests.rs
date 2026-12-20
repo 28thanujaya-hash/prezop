@@ -198,3 +198,20 @@ fn clear_recording_forgets_the_slide_times() {
     click(&mut h, "Clear Timings on All Slides");
     assert_eq!(times(&h), [None, None]);
 }
+
+/// Review › Mark All as Read: a comment by someone else is unread until it is pressed.
+#[test]
+fn mark_all_as_read_clears_the_unread_comments() {
+    use egui_kittest::kittest::NodeT as _;
+    let mut s = blank();
+    s.prefs.author = "Dana Reviewer".into();
+    s.execute("comment.add", &json!({"text": "Please check this"})).unwrap();
+    s.prefs.author = "Someone Else".into();
+    let mut h = harness(s, "Review");
+    h.set_size(egui::vec2(4000.0, 900.0));
+    h.run_steps(3);
+    assert_eq!(crate::panels::comments::unread(h.state()).len(), 1);
+    click(&mut h, "Mark All as Read");
+    assert!(crate::panels::comments::unread(h.state()).is_empty());
+    assert!(h.get_by_label("Mark All as Read").accesskit_node().is_disabled());
+}
