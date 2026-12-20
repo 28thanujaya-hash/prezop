@@ -33,6 +33,7 @@ pub static UI_COMMANDS: &[UiCommand] = &[
         params: "{orientation: portrait|landscape, layout?: slides|notes|h1|h2|h3|h4|h6|h9}",
     },
     UiCommand { id: "review.hideInk", label: "Hide Ink", params: "{on?: bool}" },
+    UiCommand { id: "comment.markAllRead", label: "Mark All as Read", params: "" },
     UiCommand { id: "review.inkReplay", label: "Ink Replay", params: "{} → {strokes}" },
     UiCommand { id: "app.notice", label: "Notice", params: "{message}" },
     UiCommand { id: "view.guides", label: "Guides", params: "{on?: bool}" },

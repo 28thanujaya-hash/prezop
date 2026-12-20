@@ -17,7 +17,7 @@ pub(super) fn comments(app: &mut SlideApp, ui: &mut Ui) {
         app.open_dialog("comment", json!({}));
     }
     Divider::horizontal().show(ui);
-    let threads = app.session.active().map(|st| threads(&st.doc)).unwrap_or_default();
+    let threads = app.session.active().map(|st| threads(&st.doc, &Seen::of(app))).unwrap_or_default();
     // The replies form writes each comment's date and time, so it needs no clock.
     let out = CommentsPanel::new(Word::plain("Comments"), &threads, &mut app.comments_pane)
         .header(CommentsHeader::Hosted)
@@ -68,19 +68,79 @@ pub(crate) fn comment_deleted(app: &mut SlideApp, slide: usize, index: usize) {
     }
 }
 
-fn message(comment: &Comment, deletable: bool) -> CommentMessage {
+fn message(comment: &Comment, deletable: bool, seen: &Seen<'_>) -> CommentMessage {
     CommentMessage {
         author: comment.author.clone(),
         created: DateTime::parse_from_rfc3339(&comment.date).map(|date| date.timestamp()).unwrap_or(0),
         modified: None,
         text: comment.text.clone(),
         reactions: Vec::new(),
-        read: true,
+        read: seen.has(comment),
         deletable,
     }
 }
 
-fn threads(doc: &Presentation) -> Vec<CommentThread> {
+/// Who is looking, and which comments of other people they have seen.
+struct Seen<'a> {
+    me: &'a str,
+    read: &'a [u64],
+}
+
+impl<'a> Seen<'a> {
+    fn of(app: &'a SlideApp) -> Seen<'a> {
+        Seen { me: &app.session.prefs.author, read: &app.ui.read_comments }
+    }
+
+    fn has(&self, comment: &Comment) -> bool {
+        comment.author == self.me || self.read.contains(&comment_key(comment))
+    }
+}
+
+/// Most comments remembered as read; the oldest are forgotten first.
+const MAX_READ: usize = 5000;
+
+/// The same number for the same comment in every session (FNV-1a over its author, date and text).
+pub(crate) fn comment_key(comment: &Comment) -> u64 {
+    [&comment.author, &comment.date, &comment.text]
+        .into_iter()
+        .flat_map(|part| part.bytes().chain(std::iter::once(0)))
+        .fold(0xcbf2_9ce4_8422_2325, |hash: u64, byte| (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3))
+}
+
+fn mark_read(app: &mut SlideApp, keys: Vec<u64>) -> usize {
+    let mut count = 0;
+    for key in keys {
+        if !app.ui.read_comments.contains(&key) {
+            app.ui.read_comments.push(key);
+            count += 1;
+        }
+    }
+    let extra = app.ui.read_comments.len().saturating_sub(MAX_READ);
+    app.ui.read_comments.drain(..extra);
+    count
+}
+
+/// The comments and replies of other people in the open presentation that were not seen yet.
+pub(crate) fn unread(app: &SlideApp) -> Vec<u64> {
+    let seen = Seen::of(app);
+    let Some(st) = app.session.active() else { return Vec::new() };
+    st.doc
+        .slides
+        .iter()
+        .flat_map(|slide| slide.comments.iter())
+        .flat_map(|comment| std::iter::once(comment).chain(comment.replies.iter()))
+        .filter(|comment| !seen.has(comment))
+        .map(comment_key)
+        .collect()
+}
+
+/// Review › Mark All as Read: how many comments were still unread.
+pub(crate) fn mark_all_read(app: &mut SlideApp) -> usize {
+    let keys = unread(app);
+    mark_read(app, keys)
+}
+
+fn threads(doc: &Presentation, seen: &Seen<'_>) -> Vec<CommentThread> {
     doc.slides
         .iter()
         .enumerate()
@@ -91,7 +151,9 @@ fn threads(doc: &Presentation) -> Vec<CommentThread> {
                     anchor: CommentAnchor::Slide { slide, at: Some([comment.x, comment.y]) },
                     kind: None,
                     color: None,
-                    messages: std::iter::once(message(comment, true)).chain(comment.replies.iter().map(|reply| message(reply, false))).collect(),
+                    messages: std::iter::once(message(comment, true, seen))
+                        .chain(comment.replies.iter().map(|reply| message(reply, false, seen)))
+                        .collect(),
                     statuses: Vec::new(),
                     reply_statuses: Vec::new(),
                     marked: false,
@@ -108,6 +170,13 @@ fn apply(app: &mut SlideApp, edit: CommentEdit) {
         CommentEdit::Select(selected) => {
             if let Some((slide, index)) = selected.first().and_then(|thread| location(app, *thread)) {
                 focus_comment(app, slide, index);
+                // Opening a comment reads it and its replies.
+                let keys = app
+                    .session
+                    .active()
+                    .and_then(|st| st.doc.slides.get(slide)?.comments.get(index).cloned())
+                    .map_or_else(Vec::new, |comment| std::iter::once(&comment).chain(comment.replies.iter()).map(comment_key).collect());
+                mark_read(app, keys);
             } else {
                 app.ui.comment_focus = None;
             }
@@ -167,7 +236,7 @@ mod tests {
 
     fn panel_edits(doc: &Presentation, target: (usize, usize), action: Action, reply: &str) -> Vec<CommentEdit> {
         let id = thread_id(target.0, target.1).unwrap();
-        let thread = threads(doc).into_iter().find(|thread| thread.id == id).unwrap();
+        let thread = threads(doc, &Seen { me: "", read: &[] }).into_iter().find(|thread| thread.id == id).unwrap();
         let mut state = CommentsPanelState::default();
         if !matches!(action, Action::Select) {
             state.reveal(id);

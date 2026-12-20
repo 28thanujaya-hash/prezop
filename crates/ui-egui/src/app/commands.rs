@@ -150,6 +150,9 @@ impl SlideApp {
                 self.ui.hide_ink = self.flag(p, self.ui.hide_ink);
                 return Ok(json!({"on": self.ui.hide_ink}));
             }
+            "comment.markAllRead" => {
+                return Ok(json!({"read": crate::panels::comments::mark_all_read(self)}));
+            }
             "review.inkReplay" => {
                 let strokes = ink_strokes(self);
                 self.set_status(format!("{strokes} ink strokes are on this slide, oldest first. Playing them back is not in this app."));
