@@ -37,13 +37,20 @@ pub(super) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("home.findReplace", "Format", Icon::FormatBackground.id().into()), |ui| {
         menu(app, ui, "Find and Replace", Icon::Search, &[("Find", "app.find", json!({})), ("Replace", "app.replace", json!({}))]);
         run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
+        design_suggestions(ui);
     });
 }
 
-pub(super) fn draw(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+/// Opens the Design Ideas pane, which offers layouts for the slide.
+fn design_suggestions(ui: &mut egui::Ui) {
+    run(ui, "Design Suggestions", Icon::DesignIdeas, "view.pane", json!({"pane": "designer"}));
+}
+
+pub(super) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("draw.replay", "Replay", Icon::InkToShape.id().into()), |ui| {
         Button::command("review.inkReplay").icon(Icon::InkToShape.id()).label(tl!("Ink Replay")).arrangement(Arrangement::Stacked).show(ui);
         run(ui, "Undo Last", Icon::Undo, "edit.undo", json!({}));
+        link(app, ui, "Ink Help", deckcraft_engine::links::APP_PAGE);
     });
 }
 
@@ -53,6 +60,7 @@ pub(super) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("design.slideThemes", "Themes", Icon::Themes.id().into()), |ui| {
         let rows: Vec<(String, Value)> = names.iter().map(|name| (name.clone(), json!({"name": name}))).collect();
         named(ui, "Slide Themes", Icon::Themes, "design.theme", &rows);
+        design_suggestions(ui);
     });
     let _ = app;
 }
@@ -98,6 +106,48 @@ pub(super) fn record(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app.export_as("ppsx", json!({}));
         }
     });
+    let slide = app.session.active().map_or(0, |d| d.selection.slide);
+    row.group(RibbonGroup::new("record.edit", "Edit", Icon::Record.id().into()), |ui| {
+        run(ui, "Preview", Icon::Play, "show.start", json!({"from": slide}));
+        clear_recording(app, ui, slide);
+    });
+}
+
+/// Record › Clear Recording: forgets the recorded slide times, which are what a rehearsal leaves behind.
+fn clear_recording(app: &mut SlideApp, ui: &mut egui::Ui, slide: usize) {
+    let timed: Vec<usize> = app.session.active().map_or_else(Vec::new, |d| {
+        let recorded = |i: usize| d.doc.slides.get(i).and_then(|s| s.transition.as_ref()).is_some_and(|t| t.advance_after_ms.is_some());
+        (0..d.doc.slides.len()).filter(|i| recorded(*i)).collect()
+    });
+    let opener = Button::new(tl!("Clear Recording"))
+        .icon(Icon::Record.id())
+        .arrangement(Arrangement::Stacked)
+        .trailing_icon(DisclosureGlyph::menu_button())
+        .popup(PopupKind::Menu)
+        .enabled(!timed.is_empty())
+        .tooltip(TooltipSpec::new(tl!("Clear Recording")).disabled_text(tl!("No slide has a recorded time")))
+        .show(ui);
+    let mut clear: Vec<usize> = Vec::new();
+    Menu::new(tl!("Clear Recording")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+        if MenuItem::new(tl!("Clear Timing on Current Slide")).enabled(timed.contains(&slide)).show(ui).ran {
+            clear = vec![slide];
+            cx.request_close();
+        }
+        if MenuItem::new(tl!("Clear Timings on All Slides")).show(ui).ran {
+            clear = timed.clone();
+            cx.request_close();
+        }
+    });
+    for index in clear {
+        let _ = app.run("transition.timing", json!({"index": index, "after": null, "onClick": true}));
+    }
+}
+
+/// A button that opens a page in the browser.
+fn link(app: &mut SlideApp, ui: &mut egui::Ui, label: &'static str, url: &str) {
+    if Button::new(tl!(label)).icon(Icon::Help.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
+        app.open_url(url);
+    }
 }
 
 pub(super) fn review(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
@@ -151,6 +201,9 @@ pub(crate) fn help(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app.open_url(deckcraft_engine::links::APP_PAGE);
         }
         run(ui, "Search Commands", Icon::Search, "app.palette", json!({}));
+        link(app, ui, "Contact Support", deckcraft_engine::links::ISSUES);
+        link(app, ui, "Feedback", deckcraft_engine::links::ISSUES);
+        link(app, ui, "What's New", &format!("{}/releases", deckcraft_engine::links::GITHUB));
     });
 }
 
@@ -555,9 +608,7 @@ fn format_text(app: &mut SlideApp, ui: &mut egui::Ui) {
 /// The buttons of tab `tab` whose feature the app does not have yet.
 fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
     match tab {
-        "Home" => {
-            &[("Add-ins", Icon::More), ("Design Suggestions", Icon::DesignIdeas), ("Dictate", Icon::Record), ("Office Clipboard…", Icon::Paste)]
-        }
+        "Home" => &[("Add-ins", Icon::More), ("Dictate", Icon::Record), ("Office Clipboard…", Icon::Paste)],
         "Insert" => &[
             ("Screenshot", Icon::Screenshot),
             ("3D Models", Icon::Models3d),
@@ -566,14 +617,9 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
             ("Screen Recording…", Icon::ScreenRecording),
         ],
         "Format" => &[("Text Effects", Icon::TextEffects), ("Format Text Effects…", Icon::TextEffects)],
-        "Draw" => &[
-            ("Lasso Select", Icon::LassoSelect),
-            ("Ink to Text", Icon::InkToText),
-            ("Ink to Math", Icon::InkToMath),
-            ("Ink Help", Icon::Help),
-            ("Can't Repeat", Icon::Redo),
-        ],
-        "Design" => &[("Design Suggestions", Icon::DesignIdeas)],
+        "Draw" => {
+            &[("Lasso Select", Icon::LassoSelect), ("Ink to Text", Icon::InkToText), ("Ink to Math", Icon::InkToMath), ("Can't Repeat", Icon::Redo)]
+        }
         "Slide Show" => &[
             ("Record", Icon::Record),
             ("Always Use Subtitles", Icon::Subtitles),
@@ -581,23 +627,12 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
             ("Keep Slides Updated", Icon::SetUpShow),
             ("Rehearse with Coach", Icon::Coach),
         ],
-        "Record" => &[
-            ("Cameo", Icon::Cameo),
-            ("Screen Recording", Icon::ScreenRecording),
-            ("Clear Recording", Icon::Record),
-            ("Export to Video", Icon::Export),
-            ("Preview", Icon::Play),
-            ("Reset to Cameo", Icon::Cameo),
-        ],
+        "Record" => {
+            &[("Cameo", Icon::Cameo), ("Screen Recording", Icon::ScreenRecording), ("Export to Video", Icon::Export), ("Reset to Cameo", Icon::Cameo)]
+        }
         "Review" => &[("Show Changes", Icon::Compare), ("Mark All as Read", Icon::NewComment)],
         "View" => &[("Arrange All", Icon::NewWindow), ("Cascade", Icon::NewWindow), ("Move Split", Icon::More), ("Macros", Icon::Macros)],
-        "Help" => &[
-            ("Contact Support", Icon::Help),
-            ("Feedback", Icon::Help),
-            ("Show Training", Icon::Help),
-            ("What's New", Icon::Help),
-            ("Get PowerPoint Mobile App", Icon::Help),
-        ],
+        "Help" => &[("Show Training", Icon::Help), ("Get PowerPoint Mobile App", Icon::Help)],
         "Picture Format" => &[("Edit Picture", Icon::ChangePicture)],
         _ => &[],
     }

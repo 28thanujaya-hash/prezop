@@ -175,3 +175,26 @@ fn no_button_leaves_the_ribbon() {
     }
     assert!(missing.is_empty(), "left the ribbon:\n{}", missing.join("\n"));
 }
+
+/// Record › Clear Recording drops the slide times a rehearsal stored, and is grey when there are none.
+#[test]
+fn clear_recording_forgets_the_slide_times() {
+    use egui_kittest::kittest::NodeT as _;
+    let s = blank();
+    let times = |h: &Harness<'_, SlideApp>| -> Vec<Option<u32>> {
+        let doc = &h.state().session.active().unwrap().doc;
+        doc.slides.iter().map(|s| s.transition.as_ref().and_then(|t| t.advance_after_ms)).collect()
+    };
+    let mut h = harness(s, "Record");
+    h.set_size(egui::vec2(4000.0, 900.0));
+    h.run_steps(3);
+    assert!(h.get_by_label("Clear Recording").accesskit_node().is_disabled());
+    for index in 0..2 {
+        h.state_mut().run("transition.timing", json!({"index": index, "after": 4000})).unwrap();
+    }
+    h.run_steps(3);
+    assert_eq!(times(&h), [Some(4000), Some(4000)]);
+    click(&mut h, "Clear Recording");
+    click(&mut h, "Clear Timings on All Slides");
+    assert_eq!(times(&h), [None, None]);
+}
