@@ -51,18 +51,19 @@ pub(super) fn slide_show(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
 }
 
-pub(super) fn record(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+pub(super) fn record(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("record.capture", "Export", Icon::Export.id().into()), |ui| {
         run(ui, "Export…", Icon::Export, "app.exportDialog", json!({}));
+        let show = Button::new(tl!("Save as Show")).icon(Icon::SetUpShow.id()).arrangement(Arrangement::Stacked);
+        if show.enabled(app.session.active().is_some()).show(ui).clicked() {
+            app.export_as("ppsx", json!({}));
+        }
     });
 }
 
 pub(super) fn review(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("review.ink", "Ink", Icon::Pen.id().into()), |ui| {
         ToggleButton::command("review.hideInk").icon(Icon::EyeOff.id()).label(tl!("Hide Ink")).arrangement(Arrangement::Stacked).show(ui);
-    });
-    row.group(RibbonGroup::new("review.read", "Comments", Icon::NewComment.id().into()), |ui| {
-        run(ui, "Mark All as Read", Icon::NewComment, "comment.resolve", json!({"all": true, "resolved": true}));
     });
 }
 
@@ -90,9 +91,10 @@ pub(super) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 
 pub(crate) fn help(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("help.main", "Help", Icon::Help.id().into()), |ui| {
-        if Button::new(tl!("Help")).icon(Icon::Search.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
-            let _ = app.run("app.palette", json!({}));
+        if Button::new(tl!("Help")).icon(Icon::Help.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
+            app.open_url(deckcraft_engine::links::APP_PAGE);
         }
+        run(ui, "Search Commands", Icon::Search, "app.palette", json!({}));
     });
 }
 
@@ -426,7 +428,7 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
             ("Object…", Icon::Object),
             ("Screen Recording…", Icon::ScreenRecording),
         ],
-        "Draw" => &[("Ink to Text", Icon::InkToText), ("Ink to Math", Icon::InkToMath), ("Can't Repeat", Icon::Redo)],
+        "Draw" => &[("Ink to Text", Icon::InkToText), ("Ink to Math", Icon::InkToMath), ("Ink Help", Icon::Help), ("Can't Repeat", Icon::Redo)],
         "Design" => &[("Design Suggestions", Icon::DesignIdeas)],
         "Slide Show" => &[
             ("Record", Icon::Record),
@@ -439,10 +441,11 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
             ("Cameo", Icon::Cameo),
             ("Screen Recording", Icon::ScreenRecording),
             ("Clear Recording", Icon::Record),
+            ("Export to Video", Icon::Export),
             ("Preview", Icon::Play),
             ("Reset to Cameo", Icon::Cameo),
         ],
-        "Review" => &[("Show Changes", Icon::Compare)],
+        "Review" => &[("Show Changes", Icon::Compare), ("Mark All as Read", Icon::NewComment)],
         "View" => &[("Arrange All", Icon::NewWindow), ("Cascade", Icon::NewWindow), ("Move Split", Icon::More), ("Macros", Icon::Macros)],
         "Help" => &[
             ("Contact Support", Icon::Help),

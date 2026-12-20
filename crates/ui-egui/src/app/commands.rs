@@ -59,7 +59,23 @@ impl SlideApp {
                     let _ = self.run_ui("view.pane", &json!({"pane": "comments"}));
                 }
             }
+            Ok(_) if id == "comment.delete" => {
+                let slide = self.session.active().map(|d| d.selection.slide);
+                let index = params.get("index").and_then(Value::as_u64).and_then(|n| usize::try_from(n).ok());
+                if let (Some(slide), Some(index)) = (slide, index) {
+                    crate::panels::comments::comment_deleted(self, slide, index);
+                }
+            }
             Ok(_) => {}
+            Err(_) if matches!(id, "comment.next" | "comment.prev") => {
+                let any = self.session.active().is_some_and(|d| d.doc.slides.iter().any(|slide| !slide.comments.is_empty()));
+                let message = match (any, id) {
+                    (false, _) => "This presentation has no comments.",
+                    (true, "comment.next") => "This is the last comment.",
+                    (true, _) => "This is the first comment.",
+                };
+                self.set_status(message.to_string());
+            }
             Err(e) => self.set_status(e.clone()),
         }
         self.drain_requests();

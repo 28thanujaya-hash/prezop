@@ -61,7 +61,11 @@ pub(crate) mod comment {
     pub(crate) fn finish(app: &mut SlideApp, result: &ParamResult, _: &mut DialogHost) -> Result<(), String> {
         let text = result.fields.text("text").unwrap_or_default();
         if !text.trim().is_empty() {
-            app.run("comment.add", json!({"text": text}))?;
+            let added = app.run("comment.add", json!({"text": text}))?;
+            let slide = app.session.active().map(|d| d.selection.slide);
+            if let (Some(slide), Some(index)) = (slide, added.get("index").and_then(Value::as_u64).and_then(|n| usize::try_from(n).ok())) {
+                crate::panels::comments::focus_comment(app, slide, index);
+            }
             app.ui.pane = Some("comments".into());
         }
         Ok(())

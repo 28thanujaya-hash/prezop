@@ -53,6 +53,10 @@ pub fn to_color_image(img: &Image, grayscale: bool) -> ColorImage {
             px.push(egui::Color32::from_rgba_premultiplied(r, g, b, a));
         }
     }
+    if w == 0 || h == 0 {
+        // A slide that is gone draws as an empty image, and the GPU stops the app on a texture without pixels.
+        return ColorImage::new([1, 1], vec![egui::Color32::TRANSPARENT]);
+    }
     px.resize(w * h, egui::Color32::TRANSPARENT);
     ColorImage::new([w, h], px)
 }

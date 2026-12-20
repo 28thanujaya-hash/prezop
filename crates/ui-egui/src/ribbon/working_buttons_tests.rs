@@ -77,3 +77,59 @@ fn switch_windows_brings_the_picked_presentation_forward() {
     h.run_steps(3);
     assert_eq!(h.state().session.active_index(), Some(1));
 }
+
+fn notes(s: &mut Session, texts: &[&str]) {
+    for text in texts {
+        s.execute("comment.add", &json!({"text": text})).unwrap();
+    }
+}
+
+fn texts(h: &Harness<'_, SlideApp>) -> Vec<String> {
+    h.state().session.active().unwrap().doc.slides.iter().flat_map(|slide| slide.comments.iter().map(|c| c.text.clone())).collect()
+}
+
+/// Design Ideas stays open while a new file without slides comes in: its pictures have no slide to show.
+#[test]
+fn design_ideas_survives_a_file_without_slides() {
+    let mut h = harness(Session::with_new(), "Design");
+    h.state_mut().run("view.pane", json!({"pane": "designer"})).unwrap();
+    h.run_steps(10);
+    h.state_mut().run("file.new", json!({})).unwrap();
+    while !h.state().session.active().unwrap().doc.slides.is_empty() {
+        h.state_mut().run("slide.delete", json!({"index": 0})).unwrap();
+    }
+    h.run_steps(10);
+    assert_eq!(h.state().ui.pane.as_deref(), Some("designer"));
+    let gone = deckcraft_render::Image::default();
+    assert_eq!(crate::textures::to_color_image(&gone, false).size, [1, 1], "a missing slide never makes a texture without pixels");
+}
+
+#[test]
+fn delete_removes_the_chosen_comment_only() {
+    use egui_kittest::kittest::NodeT as _;
+    let mut s = blank();
+    notes(&mut s, &["one", "two", "three"]);
+    let mut h = harness(s, "Review");
+    assert!(h.get_by_label("Delete").accesskit_node().is_disabled(), "with several comments, one is chosen first");
+    let slide = h.state().session.active().unwrap().selection.slide;
+    crate::panels::comments::focus_comment(h.state_mut(), slide, 1);
+    h.state_mut().ui.pane = None;
+    h.run_steps(3);
+    click(&mut h, "Delete");
+    assert_eq!(texts(&h), ["one", "three"]);
+    assert_eq!(h.state().ui.comment_focus, None);
+}
+
+#[test]
+fn previous_comment_steps_back_and_says_when_it_is_the_first() {
+    let mut s = blank();
+    notes(&mut s, &["one", "two"]);
+    let mut h = harness(s, "Review");
+    for expected in [1, 0, 0] {
+        h.state_mut().ui.pane = None;
+        h.run_steps(2);
+        click(&mut h, "Previous");
+        assert_eq!(h.state().ui.comment_focus.map(|(_, index)| index), Some(expected));
+    }
+    assert!(h.state_mut().shown_status().unwrap().contains("This is the first comment."));
+}

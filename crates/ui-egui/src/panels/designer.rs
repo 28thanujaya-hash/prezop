@@ -30,7 +30,7 @@ impl ThumbSource<String> for IdeaThumbs {
     fn render(&self, key: &String, request: &ThumbRequest) -> ThumbRender {
         let (doc, selection, slide, key, side) = (self.doc.clone(), self.selection.clone(), self.slide, key.clone(), request.side);
         ThumbRender::Later(Box::new(move |cancel| {
-            if cancel.is_cancelled() {
+            if cancel.is_cancelled() || doc.slides.get(slide).is_none() {
                 return Ok(LoadedPicture::Blank);
             }
             let mut doc = (*doc).clone();
@@ -95,6 +95,10 @@ fn grid(
 pub(super) fn designer(app: &mut SlideApp, ui: &mut Ui) {
     Text::new(Word::plain(tl!("Pick a design for this slide. Ideas are generated on your device."))).shade(Shade::Muted).show(ui);
     let Some(st) = app.session.active() else { return };
+    if st.doc.slides.get(st.selection.slide).is_none() {
+        Text::new(Word::plain(tl!("Add a title with a picture or some text to get layout ideas."))).shade(Shade::Muted).show(ui);
+        return;
+    }
     let source = IdeaThumbs { doc: st.doc.clone(), selection: st.selection.clone(), slide: st.selection.slide, uid: st.uid, revision: st.revision };
     let ideas: Vec<_> = deckcraft_engine::cmd::ideas::ideas_for(&source.doc, source.slide)
         .into_iter()

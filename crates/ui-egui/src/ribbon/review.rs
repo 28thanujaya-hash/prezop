@@ -63,10 +63,29 @@ pub(crate) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 Some((slide, index)) if app.session.active().is_some_and(|d| d.selection.slide == slide) => json!({"slide": slide, "index": index}),
                 _ => json!({}),
             };
-            Button::command(CommandRef::with_params("comment.prev", params.clone())).icon(Icon::PrevComment.id()).label(tl!("Previous")).show(ui);
+            // Without a chosen comment, Previous starts from the last one on this slide.
+            let back = match (params.get("index"), app.session.active()) {
+                (None, Some(d)) => json!({"slide": d.selection.slide + 1}),
+                _ => params.clone(),
+            };
+            Button::command(CommandRef::with_params("comment.prev", back)).icon(Icon::PrevComment.id()).label(tl!("Previous")).show(ui);
             Button::command(CommandRef::with_params("comment.next", params)).icon(Icon::NextComment.id()).label(tl!("Next")).show(ui);
         });
-        Button::command("comment.delete").icon(Icon::DeleteComment.id()).label(tl!("Delete")).arrangement(Arrangement::Stacked).show(ui);
+        // Delete takes the chosen comment only; a slide's single comment needs no choosing.
+        let chosen = app.session.active().and_then(|d| {
+            let count = d.doc.slides.get(d.selection.slide)?.comments.len();
+            match app.ui.comment_focus {
+                Some((slide, index)) if slide == d.selection.slide && index < count => Some(index),
+                _ => (count == 1).then_some(0),
+            }
+        });
+        Button::command(CommandRef::with_params("comment.delete", json!({"index": chosen})))
+            .icon(Icon::DeleteComment.id())
+            .label(tl!("Delete"))
+            .arrangement(Arrangement::Stacked)
+            .enabled(chosen.is_some())
+            .tooltip(TooltipSpec::new(tl!("Delete")).disabled_text(tl!("Choose a comment first")))
+            .show(ui);
         ToggleButton::command(CommandRef::with_params("view.pane", json!({"pane": "comments", "toggle": true})))
             .icon(Icon::ShowComments.id())
             .label(crate::i18n::t_flat("Show Comments"))

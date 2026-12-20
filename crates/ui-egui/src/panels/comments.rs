@@ -54,6 +54,20 @@ pub(crate) fn focus_comment(app: &mut SlideApp, slide: usize, index: usize) {
     app.comments_pane.reveal(thread);
 }
 
+/// Keeps the focus on the same comment after the comment at `index` of `slide` is deleted.
+pub(crate) fn comment_deleted(app: &mut SlideApp, slide: usize, index: usize) {
+    match app.ui.comment_focus {
+        Some((fs, fi)) if fs == slide && fi == index => app.ui.comment_focus = None,
+        Some((fs, fi)) if fs == slide && fi > index => app.ui.comment_focus = Some((fs, fi - 1)),
+        _ => {}
+    }
+    if let Some(thread) = app.ui.comment_focus.and_then(|(slide, index)| thread_id(slide, index)) {
+        app.comments_pane.reveal(thread);
+    } else {
+        app.comments_pane.selected = Default::default();
+    }
+}
+
 fn message(comment: &Comment, deletable: bool) -> CommentMessage {
     CommentMessage {
         author: comment.author.clone(),
@@ -112,18 +126,8 @@ fn apply(app: &mut SlideApp, edit: CommentEdit) {
         }
         CommentEdit::Delete { thread, index: 0, .. } => {
             let Some((slide, index)) = location(app, thread) else { return };
-            if app.run("slide.go", json!({"index": slide})).is_err() || app.run("comment.delete", json!({"index": index})).is_err() {
-                return;
-            }
-            match app.ui.comment_focus {
-                Some((fs, fi)) if fs == slide && fi == index => app.ui.comment_focus = None,
-                Some((fs, fi)) if fs == slide && fi > index => app.ui.comment_focus = Some((fs, fi - 1)),
-                _ => {}
-            }
-            if let Some(thread) = app.ui.comment_focus.and_then(|(slide, index)| thread_id(slide, index)) {
-                app.comments_pane.reveal(thread);
-            } else {
-                app.comments_pane.selected = Default::default();
+            if app.run("slide.go", json!({"index": slide})).is_ok() {
+                let _ = app.run("comment.delete", json!({"index": index}));
             }
         }
         // Replies exposes no add, inline edit, reply deletion, status, clipboard or reaction actions.
