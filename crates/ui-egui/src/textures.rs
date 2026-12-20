@@ -39,19 +39,47 @@ pub fn editor_texture_options() -> TextureOptions {
     }
 }
 
-/// Converts renderer pixels for upload, optionally using the editor's grayscale view.
-pub fn to_color_image(img: &Image, grayscale: bool) -> ColorImage {
+/// View › Color/Grayscale: how the editor shows the slides. The file keeps its colours.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(from = "bool", into = "bool")]
+pub enum Tone {
+    #[default]
+    Color,
+    Gray,
+    BlackWhite,
+}
+
+impl From<bool> for Tone {
+    fn from(gray: bool) -> Self {
+        if gray { Self::Gray } else { Self::Color }
+    }
+}
+
+impl From<Tone> for bool {
+    fn from(tone: Tone) -> Self {
+        tone == Tone::Gray
+    }
+}
+
+/// Converts renderer pixels for upload, in the colours of the editor's view.
+pub fn to_color_image(img: &Image, tone: impl Into<Tone>) -> ColorImage {
+    let tone = tone.into();
     let w = img.width as usize;
     let h = img.height as usize;
     let mut px = Vec::with_capacity(w * h);
     for c in img.pixels.as_chunks::<4>().0 {
         let (r, g, b, a) = (c[0], c[1], c[2], c[3]);
-        if grayscale {
-            let y = ((r as u32 * 77 + g as u32 * 150 + b as u32 * 29) >> 8) as u8;
-            px.push(egui::Color32::from_rgba_premultiplied(y, y, y, a));
-        } else {
-            px.push(egui::Color32::from_rgba_premultiplied(r, g, b, a));
-        }
+        let y = ((r as u32 * 77 + g as u32 * 150 + b as u32 * 29) >> 8) as u8;
+        let (r, g, b) = match tone {
+            Tone::Color => (r, g, b),
+            Tone::Gray => (y, y, y),
+            // Premultiplied: white is the pixel's own alpha.
+            Tone::BlackWhite => {
+                let ink = if u32::from(y) * 2 >= u32::from(a) { a } else { 0 };
+                (ink, ink, ink)
+            }
+        };
+        px.push(egui::Color32::from_rgba_premultiplied(r, g, b, a));
     }
     if w == 0 || h == 0 {
         // A slide that is gone draws as an empty image, and the GPU stops the app on a texture without pixels.

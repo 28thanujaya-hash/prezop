@@ -60,7 +60,7 @@ pub(crate) fn publish(app: &mut SlideApp, states: &mut CommandStates) {
         ("view.gridlines", app.ui.gridlines),
         ("view.guides", app.ui.guides),
         ("view.notes", app.ui.notes),
-        ("view.grayscale", app.ui.grayscale),
+        ("view.grayscale", app.ui.grayscale == crate::textures::Tone::Gray),
         ("review.hideInk", app.ui.hide_ink),
         ("view.tableGridlines", app.ui.table_gridlines),
         ("view.tableLock", app.ui.table_lock_aspect),

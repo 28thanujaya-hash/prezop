@@ -80,7 +80,7 @@ pub struct UiState {
     pub format_tab: String,
     /// The Text Pane's current SmartArt line (Add Shape, Promote and Demote act on it).
     pub smartart_row: usize,
-    pub grayscale: bool,
+    pub grayscale: crate::textures::Tone,
     /// Review ▸ Hide Ink: ink strokes stay in the file and are left out of the editing picture.
     pub hide_ink: bool,
     /// Table Layout ▸ View Gridlines.
@@ -128,7 +128,7 @@ impl Default for UiState {
             ui_scale: 1.0,
             format_tab: "fill".into(),
             smartart_row: 0,
-            grayscale: false,
+            grayscale: crate::textures::Tone::Color,
             hide_ink: false,
             table_gridlines: true,
             table_lock_aspect: false,

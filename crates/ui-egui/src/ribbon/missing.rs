@@ -5,7 +5,7 @@
 use super::{Icon, SlideApp};
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use craft::ui::buttons::{Arrangement, Button, ToggleButton};
-use craft::ui::contract::{Entry, Props as _, Show as _, ShowContainer as _, TooltipSpec, Trigger};
+use craft::ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _, TooltipSpec, Trigger};
 use craft::ui::controls::disclosure::DisclosureGlyph;
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::runtime::access::PopupKind;
@@ -33,8 +33,9 @@ fn run(ui: &mut egui::Ui, label: &'static str, icon: Icon, id: &'static str, par
     Button::command(CommandRef::with_params(id, params)).icon(icon.id()).label(tl!(label)).arrangement(Arrangement::Stacked).show(ui);
 }
 
-pub(super) fn home(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+pub(super) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("home.findReplace", "Format", Icon::FormatBackground.id().into()), |ui| {
+        menu(app, ui, "Find and Replace", Icon::Search, &[("Find", "app.find", json!({})), ("Replace", "app.replace", json!({}))]);
         run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
     });
 }
@@ -42,6 +43,44 @@ pub(super) fn home(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 pub(super) fn draw(_app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("draw.replay", "Replay", Icon::InkToShape.id().into()), |ui| {
         Button::command("review.inkReplay").icon(Icon::InkToShape.id()).label(tl!("Ink Replay")).arrangement(Arrangement::Stacked).show(ui);
+        run(ui, "Undo Last", Icon::Undo, "edit.undo", json!({}));
+    });
+}
+
+/// Design › Themes: every theme by name.
+pub(super) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    let names: Vec<String> = deckcraft_model::theme::builtin_themes().iter().map(|theme| theme.name.clone()).collect();
+    row.group(RibbonGroup::new("design.slideThemes", "Themes", Icon::Themes.id().into()), |ui| {
+        let rows: Vec<(String, Value)> = names.iter().map(|name| (name.clone(), json!({"name": name}))).collect();
+        named(ui, "Slide Themes", Icon::Themes, "design.theme", &rows);
+    });
+    let _ = app;
+}
+
+/// Transitions › Transition to This Slide: every transition by name.
+pub(super) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    row.group(RibbonGroup::new("transitions.named", "Transition to This Slide", Icon::EffectOptions.id().into()), |ui| {
+        let rows: Vec<(String, Value)> =
+            deckcraft_model::anim::TRANSITIONS.iter().map(|kind| (crate::i18n::t_flat(kind.1).to_string(), json!({"kind": kind.0}))).collect();
+        named(ui, "All Transitions", Icon::EffectOptions, "transition.set", &rows);
+    });
+    let _ = app;
+}
+
+/// A menu of one command's choices under names that the program holds in a list.
+fn named(ui: &mut egui::Ui, label: &'static str, icon: Icon, id: &'static str, rows: &[(String, Value)]) {
+    let opener = Button::new(tl!(label))
+        .icon(icon.id())
+        .arrangement(Arrangement::Stacked)
+        .trailing_icon(DisclosureGlyph::menu_button())
+        .popup(PopupKind::Menu)
+        .show(ui);
+    Menu::new(tl!(label)).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+        for (name, params) in rows {
+            if MenuItem::command(CommandRef::with_params(id, params.clone())).label(name.clone()).show(ui).ran {
+                cx.request_close();
+            }
+        }
     });
 }
 
@@ -86,6 +125,23 @@ pub(super) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         if let Some(index) = Menu::new(tl!("Switch Windows")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
             let _ = app.run("window.next", json!({"index": index}));
         }
+    });
+    let tone = app.ui.grayscale;
+    row.group(RibbonGroup::new("view.color", "Color/Grayscale", Icon::Grayscale.id().into()), |ui| {
+        use crate::textures::Tone;
+        for (label, icon, on, params) in [
+            ("Black and White", Icon::Grayscale, Tone::BlackWhite, json!({"on": true, "blackWhite": true})),
+            ("Color", Icon::Palette, Tone::Color, json!({"on": false})),
+        ] {
+            ToggleButton::new(crate::i18n::t_flat(label), Bind::given(tone == on))
+                .command(CommandRef::with_params("view.grayscale", params))
+                .icon(icon.id())
+                .arrangement(Arrangement::Stacked)
+                .show(ui);
+        }
+    });
+    row.group(RibbonGroup::new("view.gridSettings", "Show", Icon::Gridlines.id().into()), |ui| {
+        run(ui, "Grid Settings…", Icon::Settings, "view.gridOptions", json!({}));
     });
 }
 
@@ -173,6 +229,28 @@ pub(super) fn picture(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 ("Picture Horizontal List", "picture.layout", json!({"kind": "pictureHList"})),
             ],
         );
+        run(ui, "Selection Pane…", Icon::SelectionPane, "view.pane", json!({"pane": "selection"}));
+    });
+}
+
+pub(super) fn shape(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    row.group(RibbonGroup::new("shape.object", "Text Styles", Icon::TextEffects.id().into()), |ui| {
+        run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
+        let opener = Button::new(tl!("Text Styles"))
+            .icon(Icon::TextEffects.id())
+            .arrangement(Arrangement::Stacked)
+            .trailing_icon(DisclosureGlyph::menu_button())
+            .popup(PopupKind::Menu)
+            .show(ui);
+        Menu::new(tl!("Text Styles")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+            for (label, color, bold) in [("Fill - Dark", "#1F4E79", true), ("Fill - Accent", "#2E75B6", false), ("Fill - Black", "#000000", true)] {
+                if MenuItem::new(tl!(label)).show(ui).ran {
+                    let _ = app.run("format.color", json!({"color": color}));
+                    let _ = app.run("format.bold", json!({"on": bold}));
+                    cx.request_close();
+                }
+            }
+        });
     });
 }
 
@@ -196,16 +274,75 @@ pub(super) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             Icon::ChartStyles,
             &[("Colorful", "chart.options", json!({"palette": "colorful"})), ("Monochrome", "chart.options", json!({"palette": "monochrome"}))],
         );
+        menu(
+            app,
+            ui,
+            "Chart Styles",
+            Icon::ChartStyles,
+            &[
+                ("Colorful, title and legend", "chart.options", json!({"palette": "colorful", "title": "Chart Title", "legend": "b"})),
+                ("Colorful, with labels", "chart.options", json!({"palette": "colorful", "dataLabels": true, "gridlines": false})),
+                ("Monochrome, title and legend", "chart.options", json!({"palette": "monochrome", "title": "Chart Title", "legend": "b"})),
+                ("Monochrome, clean", "chart.options", json!({"palette": "monochrome", "title": null, "legend": null, "gridlines": false})),
+            ],
+        );
     });
     row.group(RibbonGroup::new("chart.dataExtra", "Data", Icon::EditData.id().into()), |ui| {
         run(ui, "Switch Row/Column", Icon::SwitchRowCol, "chart.data", json!({"swap": true}));
+        run(ui, "Select Data…", Icon::EditData, "app.dialog", json!({"id": "chartData"}));
+        run(ui, "Refresh Data", Icon::EditData, "chart.data", json!({"refresh": true}));
     });
 }
 
 pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("chart.selection", "Current Selection", Icon::FormatBackground.id().into()), |ui| {
         run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
+        run(ui, "Format Selection", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
         run(ui, "Reset to Match Style", Icon::ChartStyles, "chart.series", json!({"series": null, "fill": null, "line": null}));
+        run(ui, "Selection Pane…", Icon::SelectionPane, "view.pane", json!({"pane": "selection"}));
+    });
+    // The text of a chart (title, axes, legend and labels) has one colour.
+    let text = |color: &str| json!({"textColor": color});
+    row.group(RibbonGroup::new("chart.wordart", "WordArt Styles", Icon::FontColor.id().into()), |ui| {
+        menu(
+            app,
+            ui,
+            "Text Fill",
+            Icon::FontColor,
+            &[
+                ("Automatic", "chart.options", json!({"textColor": null})),
+                ("Black", "chart.options", text("#000000")),
+                ("White", "chart.options", text("#FFFFFF")),
+                ("Red", "chart.options", text("#C00000")),
+                ("Green", "chart.options", text("#548235")),
+                ("Blue", "chart.options", text("#2E75B6")),
+            ],
+        );
+        menu(
+            app,
+            ui,
+            "Text Styles",
+            Icon::TextEffects,
+            &[
+                ("Fill - Dark", "chart.options", text("#1F4E79")),
+                ("Fill - Accent", "chart.options", text("accent1")),
+                ("Fill - Black", "chart.options", text("#000000")),
+            ],
+        );
+    });
+    row.group(RibbonGroup::new("chart.shapes", "Insert Shapes", Icon::Shapes.id().into()), |ui| {
+        let opener = Button::new(tl!("Shapes"))
+            .icon(Icon::Shapes.id())
+            .arrangement(Arrangement::Stacked)
+            .trailing_icon(DisclosureGlyph::menu_button())
+            .popup(PopupKind::Menu)
+            .show(ui);
+        Menu::new(tl!("Shapes")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+            if let Some(preset) = super::galleries::shapes_gallery(ui, cx) {
+                let _ = app.run("tool.set", json!({"kind": "shape", "preset": preset}));
+                cx.request_close();
+            }
+        });
     });
     let series: Vec<String> = app
         .session
@@ -428,7 +565,14 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
             ("Object…", Icon::Object),
             ("Screen Recording…", Icon::ScreenRecording),
         ],
-        "Draw" => &[("Ink to Text", Icon::InkToText), ("Ink to Math", Icon::InkToMath), ("Ink Help", Icon::Help), ("Can't Repeat", Icon::Redo)],
+        "Format" => &[("Text Effects", Icon::TextEffects), ("Format Text Effects…", Icon::TextEffects)],
+        "Draw" => &[
+            ("Lasso Select", Icon::LassoSelect),
+            ("Ink to Text", Icon::InkToText),
+            ("Ink to Math", Icon::InkToMath),
+            ("Ink Help", Icon::Help),
+            ("Can't Repeat", Icon::Redo),
+        ],
         "Design" => &[("Design Suggestions", Icon::DesignIdeas)],
         "Slide Show" => &[
             ("Record", Icon::Record),

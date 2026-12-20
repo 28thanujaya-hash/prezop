@@ -28,7 +28,7 @@ pub enum ThumbKey {
 /// A presentation snapshot supplying slide and layout thumbnails.
 pub struct DeckThumbs {
     doc: Arc<Presentation>,
-    grayscale: bool,
+    grayscale: crate::textures::Tone,
 }
 
 struct Inputs<'a> {
@@ -38,8 +38,8 @@ struct Inputs<'a> {
 
 impl DeckThumbs {
     /// Creates a presentation thumbnail source.
-    pub(crate) fn new(doc: Arc<Presentation>, grayscale: bool) -> Self {
-        Self { doc, grayscale }
+    pub(crate) fn new(doc: Arc<Presentation>, grayscale: impl Into<crate::textures::Tone>) -> Self {
+        Self { doc, grayscale: grayscale.into() }
     }
 
     fn inputs(&self, key: &ThumbKey) -> Option<Inputs<'_>> {

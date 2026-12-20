@@ -133,3 +133,45 @@ fn previous_comment_steps_back_and_says_when_it_is_the_first() {
     }
     assert!(h.state_mut().shown_status().unwrap().contains("This is the first comment."));
 }
+
+/// No button ever leaves the ribbon: every one in `kept_buttons.txt` (`tab|label`) is still there, working or grey.
+#[test]
+fn no_button_leaves_the_ribbon() {
+    use egui_kittest::kittest::{By, NodeT as _};
+    use std::collections::{BTreeMap, BTreeSet};
+    let plain = |text: &str| text.replace('\n', " ").replace('…', "...").replace('\u{2011}', "-").trim().to_lowercase();
+    let mut kept: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for line in include_str!("kept_buttons.txt").lines() {
+        let (tab, label) = line.split_once('|').unwrap();
+        kept.entry(tab).or_default().push(label);
+    }
+    let mut missing = Vec::new();
+    for (tab, labels) in kept {
+        let mut s = blank();
+        let setup = match tab {
+            "Home" => Some(("insert.textBox", json!({"text": "Some words"}))),
+            "Shape Format" => Some(("shape.insert", json!({"preset": "rect", "rect": [200, 150, 200, 120]}))),
+            "Picture Format" => Some((
+                "insert.picture",
+                json!({"data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "name": "photo.png"}),
+            )),
+            "Table Design" | "Layout" => Some(("insert.table", json!({"rows": 2, "cols": 2}))),
+            "Chart Design" | "Format" => Some(("insert.chart", json!({"type": "column"}))),
+            "SmartArt Design" => Some(("insert.smartArt", json!({"kind": "process", "items": ["One", "Two"]}))),
+            "Slide Master" => Some(("view.slideMaster", json!({}))),
+            "Handout Master" => Some(("view.handoutMaster", json!({}))),
+            "Notes Master" => Some(("view.notesMaster", json!({}))),
+            _ => None,
+        };
+        if let Some((id, params)) = setup {
+            s.execute(id, &params).unwrap();
+        }
+        let mut h = harness(s, tab);
+        h.set_size(egui::vec2(6000.0, 900.0));
+        h.run_steps(3);
+        let shown: BTreeSet<String> =
+            h.query_all(By::new().predicate(|n| n.label().is_some())).filter_map(|n| n.accesskit_node().label()).map(|l| plain(&l)).collect();
+        missing.extend(labels.into_iter().filter(|label| !shown.contains(&plain(label))).map(|label| format!("{tab}|{label}")));
+    }
+    assert!(missing.is_empty(), "left the ribbon:\n{}", missing.join("\n"));
+}

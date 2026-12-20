@@ -51,7 +51,7 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "view.tab", label: "Ribbon Tab", params: "{tab}" },
     UiCommand { id: "view.collapseRibbon", label: "Collapse the Ribbon", params: "{}" },
     UiCommand { id: "view.dark", label: "Dark Mode", params: "{on?: bool}" },
-    UiCommand { id: "view.grayscale", label: "Grayscale", params: "{on?: bool}" },
+    UiCommand { id: "view.grayscale", label: "Grayscale", params: "{on?: bool, blackWhite?: bool}" },
     UiCommand { id: "view.newWindow", label: "New Window", params: "{on?: bool, slide?: index, delta?: int}" },
     UiCommand { id: "show.start", label: "Slide Show", params: "{from?: index, custom?: name, rehearse?: bool}" },
     UiCommand {

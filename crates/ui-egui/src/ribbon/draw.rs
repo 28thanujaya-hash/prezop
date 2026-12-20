@@ -36,6 +36,8 @@ pub(crate) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         ToggleButton::command("view.ruler").label(tl!("Ruler")).icon(Icon::Ruler.id()).arrangement(Arrangement::Stacked).show(ui);
     });
     row.group(RibbonGroup::new("pens", tl!("Pens"), Icon::Pen.id().into()), |ui| {
+        let pen = ToolKind::Ink { mode: "pen".into(), color: deckcraft_color::Rgba::rgb(20, 20, 20), width: 1.5 };
+        ToggleButton::command(states::tool_ref(&pen, false)).label(tl!("Pen")).icon(Icon::Pen.id()).arrangement(Arrangement::Stacked).show(ui);
         for (icon, label, kind) in pens() {
             ToggleButton::command(states::tool_ref(&kind, false)).label(tl!(label)).icon(icon.id()).arrangement(Arrangement::Stacked).show(ui);
         }

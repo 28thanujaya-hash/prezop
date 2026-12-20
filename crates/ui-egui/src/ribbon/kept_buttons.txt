@@ -1,0 +1,476 @@
+Animations|Add Animation
+Animations|Animation Delay
+Animations|Animation Duration
+Animations|Animation Painter
+Animations|Animation Pane
+Animations|Appear
+Animations|Effect Options
+Animations|Fade
+Animations|Float In
+Animations|Fly In
+Animations|Fly Out
+Animations|Grow/Shrink
+Animations|Lines
+Animations|More
+Animations|Move Earlier
+Animations|Move Later
+Animations|Next row
+Animations|Preview
+Animations|Previous row
+Animations|Pulse
+Animations|Spin
+Animations|Split
+Animations|Start
+Animations|Trigger
+Animations|Wipe
+Animations|Zoom
+Chart Design|Align
+Chart Design|Bring Forward
+Chart Design|Bring Forward options
+Chart Design|Change Chart Type
+Chart Design|Chart Styles
+Chart Design|Edit Data
+Chart Design|Group
+Chart Design|Group options
+Chart Design|Quick Layout
+Chart Design|Refresh Data
+Chart Design|Rotate
+Chart Design|Rotate options
+Chart Design|Select Data…
+Chart Design|Selection Pane
+Chart Design|Send Backward
+Chart Design|Send Backward options
+Chart Design|Switch Row/Column
+Design|Background Styles
+Design|Browse for Themes…
+Design|Colors
+Design|DeckCraft
+Design|DeckCraft 2
+Design|DeckCraft 3
+Design|DeckCraft 4
+Design|Design Ideas
+Design|Design Suggestions
+Design|Effects
+Design|Ember
+Design|Fonts
+Design|Format Background
+Design|Harbor
+Design|Meadow
+Design|More
+Design|Next row
+Design|Nocturne
+Design|Previous row
+Design|Slide Size
+Design|Slide Themes
+Draw|Black Pen
+Draw|Blue Pen
+Draw|Brush Pen
+Draw|Can't Repeat
+Draw|Eraser
+Draw|Fountain Pen
+Draw|Highlighter
+Draw|Ink Help
+Draw|Ink Replay
+Draw|Ink to Math
+Draw|Ink to Shape
+Draw|Ink to Text
+Draw|Lasso Select
+Draw|Pen
+Draw|Pencil
+Draw|Red Pen
+Draw|Ruler
+Draw|Select
+Draw|Undo Last
+Format|Align
+Format|Bring Forward
+Format|Bring Forward options
+Format|Format Object…
+Format|Format Selection
+Format|Format Text Effects…
+Format|Group
+Format|Group options
+Format|Reset to Match Style
+Format|Rotate
+Format|Rotate options
+Format|Selection Pane
+Format|Selection Pane…
+Format|Send Backward
+Format|Send Backward options
+Format|Shape Height
+Format|Shape Width
+Format|Shapes
+Format|Size and Position
+Format|Text Effects
+Format|Text Fill
+Format|Text Styles
+Handout Master|Background Styles
+Handout Master|Close Master View
+Handout Master|Colors
+Handout Master|Date
+Handout Master|Footer
+Handout Master|Handout Orientation
+Handout Master|Header
+Handout Master|Page Number
+Handout Master|Slides Per Page: 6
+Help|Contact Support
+Help|Feedback
+Help|Get PowerPoint Mobile App
+Help|Show Training
+Help|What's New
+Home|Add-ins
+Home|Align Left
+Home|Align Right
+Home|Align Text
+Home|Arrange
+Home|Bold
+Home|Bullets
+Home|Bullets options
+Home|Center
+Home|Change Case
+Home|Character Spacing
+Home|Clear All Formatting
+Home|Columns
+Home|Convert to SmartArt
+Home|Copy
+Home|Cut
+Home|Decrease Font Size
+Home|Decrease Indent
+Home|Design Ideas
+Home|Design Suggestions
+Home|Dictate
+Home|Find
+Home|Find and Replace
+Home|Font
+Home|Font Color
+Home|Font Color options
+Home|Font size
+Home|Fonts
+Home|Font…
+Home|Format
+Home|Format Object…
+Home|Increase Font Size
+Home|Increase Indent
+Home|Italic
+Home|Justify
+Home|Layout
+Home|Line Spacing
+Home|New Slide
+Home|New Slide options
+Home|Numbering
+Home|Numbering options
+Home|Office Clipboard…
+Home|Paragraph...
+Home|Paste
+Home|Paste options
+Home|Picture
+Home|Presets
+Home|Quick Styles
+Home|Replace
+Home|Replace Fonts...
+Home|Reset
+Home|Section
+Home|Select
+Home|Selection Pane
+Home|Shadow
+Home|Shape Effects
+Home|Shape Fill
+Home|Shape Fill options
+Home|Shape Outline
+Home|Shape Outline options
+Home|Shapes
+Home|Strikethrough
+Home|Subscript
+Home|Superscript
+Home|Text Box
+Home|Text Direction
+Home|Text Highlight Color
+Home|Text Highlight Color options
+Home|Underline
+Insert|3D Models
+Insert|Action
+Insert|Audio
+Insert|Cameo
+Insert|Chart
+Insert|Comment
+Insert|Date & Time
+Insert|SmartArt
+Insert|Equation
+Insert|Header & Footer
+Insert|Icons
+Insert|Link
+Insert|New Slide
+Insert|New Slide options
+Insert|Object…
+Insert|Photo Album
+Insert|Photo Album options
+Insert|Pictures
+Insert|Screen Recording…
+Insert|Screenshot
+Insert|Shapes
+Insert|Slide Number
+Insert|Symbol
+Insert|Table
+Insert|Text Box
+Insert|Video
+Insert|WordArt
+Insert|Zoom
+Layout|Align
+Layout|Align Bottom
+Layout|Align Left
+Layout|Align Right
+Layout|Align Top
+Layout|Bring Forward
+Layout|Bring Forward options
+Layout|Cell Margins
+Layout|Center
+Layout|Center Vertically
+Layout|Delete
+Layout|Distribute Columns
+Layout|Distribute Rows
+Layout|Group
+Layout|Group options
+Layout|Height
+Layout|Insert Column Left
+Layout|Insert Column Right
+Layout|Insert Row Above
+Layout|Insert Row Below
+Layout|Lock Aspect Ratio
+Layout|Merge Cells
+Layout|Rotate
+Layout|Rotate options
+Layout|Selection Pane
+Layout|Send Backward
+Layout|Send Backward options
+Layout|Split Cells
+Layout|View Gridlines
+Layout|Width
+Notes Master|Background Styles
+Notes Master|Body
+Notes Master|Close Master View
+Notes Master|Colors
+Notes Master|Date
+Notes Master|Footer
+Notes Master|Header
+Notes Master|Notes Page Orientation
+Notes Master|Page Number
+Notes Master|Slide Image
+Picture Format|Align
+Picture Format|Alt Text
+Picture Format|Artistic Effects
+Picture Format|Beveled Matte, White
+Picture Format|Bring Forward
+Picture Format|Bring Forward options
+Picture Format|Change Picture
+Picture Format|Color
+Picture Format|Compress Pictures
+Picture Format|Corrections
+Picture Format|Crop
+Picture Format|Drop Shadow Rectangle
+Picture Format|Edit Picture
+Picture Format|Group
+Picture Format|Group options
+Picture Format|Metal Frame
+Picture Format|More
+Picture Format|Next row
+Picture Format|Picture Border
+Picture Format|Picture Border options
+Picture Format|Picture Layout
+Picture Format|Picture Quality
+Picture Format|Previous row
+Picture Format|Remove Background
+Picture Format|Reset Picture
+Picture Format|Reset Style
+Picture Format|Rotate
+Picture Format|Rotate options
+Picture Format|Rounded Diagonal Corner, White
+Picture Format|Selection Pane
+Picture Format|Selection Pane…
+Picture Format|Send Backward
+Picture Format|Send Backward options
+Picture Format|Shape Height
+Picture Format|Shape Width
+Picture Format|Simple Frame, White
+Picture Format|Size and Position
+Picture Format|Snip Diagonal Corner, White
+Picture Format|Transparency
+Record|Cameo
+Record|Clear Recording
+Record|Export to Video
+Record|From Beginning
+Record|From Current Slide
+Record|Learn More
+Record|Preview
+Record|Reset to Cameo
+Record|Save as Show
+Record|Screen Recording
+Review|Accept All
+Review|Check Accessibility
+Review|Compare
+Review|Delete
+Review|End Review
+Review|Hide Ink
+Review|Language
+Review|Mark All as Read
+Review|New Comment
+Review|Next
+Review|Previous
+Review|Show Changes
+Review|Show Comments
+Review|Spelling
+Review|Thesaurus
+Review|Translate
+Shape Format|Align
+Shape Format|Alt Text
+Shape Format|Bring Forward
+Shape Format|Bring Forward options
+Shape Format|Edit Shape
+Shape Format|Format Object…
+Shape Format|Format Pane
+Shape Format|Group
+Shape Format|Group options
+Shape Format|Merge Shapes
+Shape Format|Rotate
+Shape Format|Rotate options
+Shape Format|Selection Pane
+Shape Format|Send Backward
+Shape Format|Send Backward options
+Shape Format|Shape Effects
+Shape Format|Shape Fill
+Shape Format|Shape Fill options
+Shape Format|Shape Height
+Shape Format|Shape Outline
+Shape Format|Shape Outline options
+Shape Format|Shape Styles
+Shape Format|Shape Width
+Shape Format|Shapes
+Shape Format|Size and Position
+Shape Format|Text Box
+Shape Format|Text Effects
+Shape Format|Text Fill
+Shape Format|Text Outline
+Shape Format|Text Styles
+Slide Master|Background Styles
+Slide Master|Close Master View
+Slide Master|Colors
+Slide Master|Delete
+Slide Master|Footers
+Slide Master|Insert Layout
+Slide Master|Insert Placeholder
+Slide Master|Insert Slide Master
+Slide Master|Preserve
+Slide Master|Rename
+Slide Master|Themes
+Slide Master|Title
+Slide Show|Always Use Subtitles
+Slide Show|Custom Slide Show
+Slide Show|From Beginning
+Slide Show|From Current Slide
+Slide Show|Hide Slide
+Slide Show|Keep Slides Updated
+Slide Show|Monitor
+Slide Show|Play Narrations
+Slide Show|Rehearse Timings
+Slide Show|Rehearse with Coach
+Slide Show|Set Up Slide Show
+Slide Show|Show Media Controls
+Slide Show|Subtitle Settings
+Slide Show|Use Presenter View
+Slide Show|Use Timings
+SmartArt Design|Add Bullet
+SmartArt Design|Add Shape
+SmartArt Design|Align
+SmartArt Design|Bring Forward
+SmartArt Design|Bring Forward options
+SmartArt Design|Change Colors
+SmartArt Design|Convert
+SmartArt Design|Demote
+SmartArt Design|SmartArt Styles
+SmartArt Design|Group
+SmartArt Design|Group options
+SmartArt Design|Insert Picture
+SmartArt Design|Layouts
+SmartArt Design|Move After
+SmartArt Design|Move Before
+SmartArt Design|Promote
+SmartArt Design|Reset Graphic
+SmartArt Design|Rotate
+SmartArt Design|Rotate options
+SmartArt Design|Selection Pane
+SmartArt Design|Send Backward
+SmartArt Design|Send Backward options
+SmartArt Design|Text Pane
+Table Design|Banded Columns
+Table Design|Banded Rows
+Table Design|Borders
+Table Design|Draw Table
+Table Design|Eraser
+Table Design|First Column
+Table Design|Format Text Effects…
+Table Design|Header Row
+Table Design|Last Column
+Table Design|Medium Style 2
+Table Design|Medium Style 2 - Accent 1
+Table Design|Medium Style 2 - Accent 2
+Table Design|Medium Style 2 - Accent 3
+Table Design|Medium Style 2 - Accent 4
+Table Design|Medium Style 2 - Accent 5
+Table Design|More
+Table Design|Next row
+Table Design|No Style, No Grid
+Table Design|No Style, Table Grid
+Table Design|Pen Color
+Table Design|Pen Style
+Table Design|Pen Weight
+Table Design|Previous row
+Table Design|Shading
+Table Design|Shading options
+Table Design|Text Effects
+Table Design|Text Fill
+Table Design|Total Row
+Transitions|After
+Transitions|After:
+Transitions|All Transitions
+Transitions|Apply To All
+Transitions|Cut
+Transitions|Duration
+Transitions|Effect Options
+Transitions|Fade
+Transitions|More
+Transitions|Morph
+Transitions|Next row
+Transitions|None
+Transitions|On Mouse Click
+Transitions|Preview
+Transitions|Previous row
+Transitions|Push
+Transitions|Reveal
+Transitions|Sound
+Transitions|Split
+Transitions|Wipe
+View|Arrange All
+View|Black and White
+View|Cascade
+View|Color
+View|Dark Mode
+View|Fit to Window
+View|Grayscale
+View|Grid Options
+View|Grid Settings…
+View|Gridlines
+View|Guides
+View|Handout Master
+View|Macros
+View|Move Split
+View|New Window
+View|Normal
+View|Notes
+View|Notes Master
+View|Notes Page
+View|Outline View
+View|Reading View
+View|Ruler
+View|Slide Master
+View|Slide Sorter
+View|Switch Windows
+View|Zoom
+View|Zoom options

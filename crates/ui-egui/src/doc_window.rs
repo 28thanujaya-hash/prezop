@@ -149,7 +149,7 @@ fn pixel_size(doc: &deckcraft_model::Presentation, width_pts: f32) -> (u32, u32)
 
 /// The image inputs used to invalidate the framework's stored picture: (document, revision, slide,
 /// width, height, grayscale, interface language of the prompts).
-type TexKey = (u64, u64, usize, u32, u32, bool, &'static str);
+type TexKey = (u64, u64, usize, u32, u32, crate::textures::Tone, &'static str);
 
 fn slide_image(doc: &deckcraft_model::Presentation, key: TexKey) -> egui::ColorImage {
     let (_, _, slide, w, h, grayscale, _) = key;

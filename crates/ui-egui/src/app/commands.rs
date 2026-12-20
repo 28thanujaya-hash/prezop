@@ -261,7 +261,11 @@ impl SlideApp {
                 let on = self.flag(p, self.ui.brightness == crate::Brightness::Dark);
                 self.ui.brightness = if on { crate::Brightness::Dark } else { crate::Brightness::Light };
             }
-            "view.grayscale" => self.ui.grayscale = self.flag(p, self.ui.grayscale),
+            "view.grayscale" => {
+                use crate::textures::Tone;
+                let wanted = if p.get("blackWhite").and_then(Value::as_bool) == Some(true) { Tone::BlackWhite } else { Tone::Gray };
+                self.ui.grayscale = if self.flag(p, self.ui.grayscale == wanted) { wanted } else { Tone::Color };
+            }
             "view.newWindow" => return doc_window::command(self, p),
             "show.start" => {
                 if let Some(name) = p.get("custom").and_then(Value::as_str).filter(|s| !s.is_empty()) {
