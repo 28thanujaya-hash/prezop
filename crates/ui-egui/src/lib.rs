@@ -221,6 +221,9 @@ pub struct SlideApp {
     pub ui: UiState,
     /// Spelling marks checked through the installed host's job service.
     pub squiggles: squiggles::Squiggles,
+    pub(crate) screenshot: Option<app::listening::Screenshot>,
+    /// Dictate has said that it listens.
+    pub(crate) dictate_ready: bool,
     /// The word looked up in the Thesaurus pane.
     pub thesaurus_query: String,
     /// Hide only the community link in the About dialog and File page for embedded Web startup.

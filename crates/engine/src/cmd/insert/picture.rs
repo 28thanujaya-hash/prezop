@@ -288,6 +288,32 @@ pub(super) fn video(s: &mut Session, p: &Value) -> Result<Value> {
     media(s, p, true)
 }
 
+/// Insert › 3D Models: the model drawn once, from one side, as a picture.
+pub(super) fn model_3d(s: &mut Session, p: &Value) -> Result<Value> {
+    const CMD: &str = "insert.model3d";
+    let (name, bytes) = media_bytes(p, CMD)?;
+    let view = crate::model3d::View::from_id(str_param(p, "view").unwrap_or("isometric"))
+        .ok_or_else(|| bad(CMD, "`view` is isometric, front, back, left, right or top"))?;
+    let color = match str_param(p, "color") {
+        Some(c) => deckcraft_color::Rgba::from_hex(c).ok_or_else(|| bad(CMD, "`color` is #RRGGBB"))?,
+        None => deckcraft_color::Rgba::rgb(0x7F, 0x9D, 0xC4),
+    };
+    let triangles = crate::model3d::read(&bytes, &name).map_err(EngineError::Other)?;
+    let drawn = crate::model3d::picture(&triangles, view, [color.r, color.g, color.b]).map_err(EngineError::Other)?;
+    // The picture is drawn large, to stay sharp when it is made bigger; it starts at half the slide.
+    let size = s.doc()?.doc.slide_size;
+    let (w, h) = (f64::from(drawn.width()), f64::from(drawn.height()));
+    let k = (size.width * 0.5 / w).min(size.height * 0.5 / h);
+    let rect = rect_param(p, "rect").unwrap_or_else(|| default_rect(s, w * k, h * k));
+    let mut png = vec![];
+    image::DynamicImage::ImageRgba8(drawn)
+        .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .map_err(|e| EngineError::Other(e.to_string()))?;
+    let stem = std::path::Path::new(&name).file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let params = json!({"name": format!("{stem}.png"), "data": crate::cmd::base64_encode(&png), "rect": [rect.x, rect.y, rect.w, rect.h]});
+    s.execute("insert.picture", &params)
+}
+
 #[cfg(test)]
 mod tests {
     use super::audio_content_type;

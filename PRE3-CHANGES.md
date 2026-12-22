@@ -26,6 +26,22 @@ Only what the user sees; internal crate and module names stay DeckCraft so upstr
 - No update checks (they would offer the original DeckCraft).
 - Installer: name PrezoP, publisher Pre3, folder `Pre3\PrezoP`, programs `prezop.exe` and `prezop-cli.exe`, new UpgradeCode and component GUID, own registry keys (`Software\Pre3\PrezoP`, `Pre3.PrezoP.Presentation`), so it installs beside a real DeckCraft without clashing.
 
+## Grey buttons that now work
+
+| Button | What it does | Limits |
+|---|---|---|
+| View > Move Split | Makes the slide list or the notes larger or smaller, or resets them | |
+| View > Macros | Records, runs and deletes macros; kept with the settings | Records commands, not mouse dragging; steps too large to keep are left out and said so |
+| Home > Office Clipboard | Lists the last 24 copies; a click pastes one | Only what was copied inside PrezoP |
+| Home > Dictate | Types what Windows speech recognition hears | Windows only |
+| Insert > Screenshot | Puts a picture of the screen behind PrezoP on the slide | Windows only; the whole screen, to be cropped |
+| Insert > 3D Models | Draws a .glb, .obj or .stl file from one of six views | A still picture that cannot be turned afterwards |
+| Draw > Lasso Select | Selects what a drawn loop encloses, single pen strokes too | |
+| Draw > Ink to Math | Reads a handwritten equation into a text box | One line of text, not an equation object |
+| Draw > Repeat | Does the last command again (F4) | |
+
+The code for all but Move Split started from PreseW's. Commands: `edit.repeat`, `edit.clipboardItems`, `edit.pasteItem`, `tools.recordMacro`, `tools.macros`, `tools.runMacro`, `tools.dictate`, `insert.model3d`, `draw.lasso`, `draw.inkToMath`, and in the window `app.screenshot`, `app.insertModelDialog`, `view.moveSplit`.
+
 ## Build
 
 `.github/workflows/pre3-windows.yml` builds the `.msi` and portable `.zip` on GitHub's Windows machine on every push to `pre3` (or by hand from the Actions tab) and puts them on the "PrezoP latest build" release. Upstream DeckCraft workflows and Dependabot are removed on this branch because they need the makers' own secrets.

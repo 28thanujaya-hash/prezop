@@ -296,6 +296,13 @@ impl Session {
                 self.tool.ink_preview = vec![sample];
                 return Ok(Value::Null);
             }
+            ToolKind::Lasso => {
+                self.tool.drag = Some(Drag::Lasso { points: vec![p], add: mods.shift || mods.cmd });
+                self.tool.path_preview = vec![p];
+                self.tool.path_smooth = false;
+                self.tool.path_closing = false;
+                return Ok(Value::Null);
+            }
             ToolKind::Select => {}
         }
         // Clicking inside the text being edited moves the caret / starts a text selection.
@@ -515,6 +522,17 @@ impl Session {
                         }
                     })?;
                     out = json!({"selected": ids});
+                }
+            }
+            Some(Drag::Lasso { points, add }) => {
+                self.tool.path_preview.clear();
+                if points.len() > 2 {
+                    let points: Vec<[f64; 2]> = points.iter().map(|p| [p.x, p.y]).collect();
+                    out = self.execute("draw.lasso", &json!({"points": points, "add": add}))?;
+                    // What is selected can be moved at once; an empty loop is drawn again.
+                    if !self.tool.sticky && out["selected"].as_array().is_some_and(|ids| !ids.is_empty()) {
+                        self.tool.kind = ToolKind::Select;
+                    }
                 }
             }
             Some(Drag::Create { start }) => {

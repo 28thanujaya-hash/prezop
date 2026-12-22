@@ -257,9 +257,16 @@ impl Session {
 
     pub(super) fn add_ink(&mut self, points: Vec<(f64, f64, f32)>) -> Result<Value> {
         let ToolKind::Ink { mode, color, width } = self.tool.kind.clone() else { return Ok(Value::Null) };
-        let stroke = deckcraft_model::InkStroke { points, color, width, highlighter: mode == "highlighter" };
-        // Strokes join the slide's ink layer (one ink shape per slide).
-        let existing = self.doc()?.shapes().iter().rev().find(|s| matches!(s.kind, ShapeKind::Ink { .. })).map(|s| s.id);
+        let mut stroke = deckcraft_model::InkStroke { points, color, width, highlighter: mode == "highlighter" };
+        // Strokes join the slide's ink layer; ink that was picked out of it with the lasso stays apart.
+        let st = self.doc()?;
+        let layer = st.shapes().iter().rev().find(|s| cmd::ink::is_layer(&st.doc, s));
+        let existing = layer.map(|s| s.id);
+        if let Some(x) = layer.and_then(|s| s.xfrm) {
+            for (px, py, _) in &mut stroke.points {
+                (*px, *py) = (*px - x.x, *py - x.y);
+            }
+        }
         self.edit(|doc, sel| {
             let id = match existing {
                 Some(id) => id,
@@ -289,16 +296,25 @@ impl Session {
 
     pub(super) fn erase_at(&mut self, p: Point, tol: f64) -> Result<Value> {
         let st = self.doc()?;
-        let Some(ink) = st.shapes().iter().rev().find(|s| matches!(s.kind, ShapeKind::Ink { .. })).map(|s| s.id) else { return Ok(Value::Null) };
+        if !st.shapes().iter().any(|s| matches!(s.kind, ShapeKind::Ink { .. })) {
+            return Ok(Value::Null);
+        }
         let before = st.doc.clone();
         let sel_before = st.selection.clone();
+        let size = st.doc.slide_size;
         self.edit(|doc, sel| {
             let list = crate::shapes_mut(doc, sel).ok_or_else(|| cmd::bad("ink", "no slide"))?;
-            if let Some(sh) = deckcraft_model::find_shape_mut(list, ink)
-                && let ShapeKind::Ink { strokes } = &mut sh.kind
-            {
-                strokes.retain(|s| !s.points.iter().any(|(x, y, _)| (Point::new(*x, *y) - p).hypot() <= tol * 2.0 + s.width));
-            }
+            // The erased strokes are the ones under the pointer where their ink stands now.
+            list.retain_mut(|sh| {
+                let x = sh.xfrm.unwrap_or_default();
+                let layer = cmd::ink::is_layer_sized(size, sh);
+                let ShapeKind::Ink { strokes } = &mut sh.kind else { return true };
+                let had = strokes.len();
+                let at = x.affine().inverse() * p;
+                strokes.retain(|s| !s.points.iter().any(|(x, y, _)| (Point::new(*x, *y) - at).hypot() <= tol * 2.0 + s.width));
+                // A lassoed drawing with nothing left in it is gone; the layer stays for the next stroke.
+                layer || !strokes.is_empty() || had == 0
+            });
             Ok(())
         })?;
         let vertex_kind = self.tool.vertex_kind.clone();

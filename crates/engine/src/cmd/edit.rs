@@ -8,8 +8,8 @@ use deckcraft_model::{MediaId, Shape, ShapeId, Slide, SlideId};
 use serde_json::{Value, json};
 
 use super::{
-    CommandSpec, NO_ID_SPACE, bad, base64_encode, bool_or, can_redo, can_undo, cmd, has_doc, has_selection, has_slide, id_param, ids_param, ok,
-    richclip, str_param, targets, xfrm_of,
+    CommandSpec, NO_ID_SPACE, always, bad, base64_encode, bool_or, can_redo, can_undo, cmd, has_doc, has_selection, has_slide, id_param, ids_param,
+    ok, richclip, str_param, targets, usize_param, xfrm_of,
 };
 use crate::{HistoryEntry, Result, Session};
 
@@ -36,6 +36,24 @@ pub fn specs() -> Vec<CommandSpec> {
             "{as: destinationTheme|keepSource|picture|text} — Use Destination Theme, Keep Source Formatting, Picture (PNG), Keep Text Only",
             has_doc,
             paste_special
+        ),
+        cmd!(
+            query "edit.clipboardItems",
+            "Clipboard Items",
+            [],
+            None,
+            "{clear?: bool | delete?: index} → {items: [{kind: text|shapes|slides, text, count}]} what was copied, newest first",
+            always,
+            clipboard_items
+        ),
+        cmd!(
+            "edit.pasteItem",
+            "Paste from Clipboard Pane",
+            [],
+            None,
+            "{index} → {text, html} pastes an item of edit.clipboardItems, which becomes the one Paste pastes",
+            has_doc,
+            paste_item
         ),
         cmd!("edit.pasteText", "Paste and Match Formatting", ["Edit"], Some("Cmd+Shift+V"), "{text?}", has_doc, paste_text),
         cmd!("edit.duplicate", "Duplicate", ["Edit"], Some("Cmd+D"), "{ids?}", has_selection, duplicate),
@@ -195,7 +213,60 @@ fn copy(s: &mut Session, p: &Value) -> Result<Value> {
     let caret = copying_caret(s);
     let t = copy_inner(s, p)?;
     let html = if caret { String::new() } else { copied_html(s) };
+    if !caret {
+        remember(s);
+    }
     Ok(json!({"text": t, "html": html}))
+}
+
+/// Most copies the Clipboard pane keeps.
+const CLIPBOARD_ITEMS: usize = 24;
+
+/// Puts the clipboard at the top of the Clipboard pane; copying the same thing again adds nothing.
+fn remember(s: &mut Session) {
+    let clip = &s.clipboard;
+    if clip.shapes.is_empty() && clip.slides.is_empty() && clip.text.is_none() {
+        return;
+    }
+    let same = |old: &crate::Clipboard| old.shapes == clip.shapes && old.slides == clip.slides && old.text == clip.text;
+    s.clipboard_history.retain(|old| !same(old));
+    s.clipboard_history.insert(0, clip.clone());
+    s.clipboard_history.truncate(CLIPBOARD_ITEMS);
+}
+
+fn clipboard_items(s: &mut Session, p: &Value) -> Result<Value> {
+    if bool_or(p, "clear", false) {
+        s.clipboard_history.clear();
+    }
+    if let Some(i) = usize_param(p, "delete") {
+        if i >= s.clipboard_history.len() {
+            return Err(bad("edit.clipboardItems", format!("no item {i}")));
+        }
+        s.clipboard_history.remove(i);
+    }
+    let items: Vec<Value> = s
+        .clipboard_history
+        .iter()
+        .map(|c| {
+            let (kind, count) = if !c.slides.is_empty() {
+                ("slides", c.slides.len())
+            } else if !c.shapes.is_empty() {
+                ("shapes", c.shapes.len())
+            } else {
+                ("text", 1)
+            };
+            json!({"kind": kind, "count": count, "text": c.plain.chars().take(200).collect::<String>()})
+        })
+        .collect();
+    Ok(json!({"items": items}))
+}
+
+fn paste_item(s: &mut Session, p: &Value) -> Result<Value> {
+    let i = usize_param(p, "index").ok_or_else(|| bad("edit.pasteItem", "missing `index`"))?;
+    s.clipboard = s.clipboard_history.get(i).cloned().ok_or_else(|| bad("edit.pasteItem", format!("no item {i}")))?;
+    s.execute("edit.paste", &json!({}))?;
+    // The pasted copy's own count of pastes stays with the clipboard, not with the item.
+    Ok(json!({"text": s.clipboard.plain, "html": copied_html(s)}))
 }
 
 /// HTML for what was just copied, when it is text (a selection, or the text on the copied shapes).
@@ -223,6 +294,7 @@ fn cut(s: &mut Session, p: &Value) -> Result<Value> {
         return Ok(json!({"text": t, "html": ""}));
     }
     let html = copied_html(s);
+    remember(s);
     delete(s, p)?;
     Ok(json!({"text": t, "html": html}))
 }

@@ -121,6 +121,28 @@ impl SlideApp {
             "view.reading" => self.start_show(self.session.active().map(|d| d.selection.slide).unwrap_or(0), true),
             "view.notes" => self.ui.notes = self.flag(p, self.ui.notes),
             "view.ruler" => self.ui.ruler = self.flag(p, self.ui.ruler),
+            "view.moveSplit" => {
+                let fresh = crate::state::UiState::default();
+                if p.get("reset").and_then(Value::as_bool) == Some(true) {
+                    self.ui.thumbs_width = fresh.thumbs_width;
+                    self.ui.notes_height = fresh.notes_height;
+                } else {
+                    let by = p.get("by").and_then(Value::as_f64).filter(|n| n.is_finite()).ok_or("missing `by`: points to move the split")? as f32;
+                    match p.get("pane").and_then(Value::as_str) {
+                        Some("slides") => {
+                            let (least, most) = crate::panels::THUMBS_LIMITS;
+                            self.ui.thumbs_width = (self.ui.thumbs_width + by).clamp(least, most);
+                        }
+                        Some("notes") => {
+                            let (least, most) = crate::panels::NOTES_LIMITS;
+                            self.ui.notes_height = (self.ui.notes_height + by).clamp(least, most);
+                            self.ui.notes = true;
+                        }
+                        _ => return Err("`pane` must be slides or notes".into()),
+                    }
+                }
+                return Ok(json!({"slides": self.ui.thumbs_width, "notes": self.ui.notes_height}));
+            }
             "view.gridlines" => self.ui.gridlines = self.flag(p, self.ui.gridlines),
             "view.tableGridlines" => {
                 self.ui.table_gridlines = self.flag(p, self.ui.table_gridlines);
@@ -385,6 +407,11 @@ impl SlideApp {
                 }
                 self.pick_and_run("picture", "smartArt.picture", p.clone());
             }
+            "app.insertModelDialog" => {
+                let view = p.get("view").and_then(Value::as_str).unwrap_or("isometric");
+                self.pick_and_run("model", "insert.model3d", json!({"view": view}));
+            }
+            "app.screenshot" => self.start_screenshot()?,
             "app.changePictureDialog" => self.pick_and_insert("picture", "picture.change"),
             "app.insertAudioDialog" => self.pick_and_insert("audio", "insert.audio"),
             "app.reuseSlidesDialog" => {

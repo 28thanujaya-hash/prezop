@@ -47,8 +47,13 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "view.zoom", label: "Set Zoom", params: "{percent}" },
     UiCommand { id: "view.zoomDialog", label: "Zoom…", params: "{}" },
     UiCommand { id: "view.fit", label: "Fit to Window", params: "{}" },
-    UiCommand { id: "view.pane", label: "Task Pane", params: "{pane: format|animation|selection|comments|designer|background|smartart|null}" },
+    UiCommand {
+        id: "view.pane",
+        label: "Task Pane",
+        params: "{pane: format|animation|selection|comments|designer|background|smartart|clipboard|null}",
+    },
     UiCommand { id: "review.thesaurusPane", label: "Thesaurus", params: "{word?}: open the Thesaurus pane on the selected word" },
+    UiCommand { id: "view.moveSplit", label: "Move Split", params: "{pane?: slides|notes, by?: points} | {reset: true} → {slides, notes}" },
     UiCommand { id: "view.tab", label: "Ribbon Tab", params: "{tab}" },
     UiCommand { id: "view.collapseRibbon", label: "Collapse the Ribbon", params: "{}" },
     UiCommand { id: "view.dark", label: "Dark Mode", params: "{on?: bool}" },
@@ -80,6 +85,8 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "app.forgetRecent", label: "Remove from Recent", params: "{path} → {recent: [paths]}" },
     UiCommand { id: "app.insertPictureDialog", label: "Picture from File…", params: "{}" },
     UiCommand { id: "app.smartArtPictureDialog", label: "Insert Picture in Diagram…", params: "{id?, index}" },
+    UiCommand { id: "app.insertModelDialog", label: "3D Model from File…", params: "{view?: isometric|front|back|left|right|top}" },
+    UiCommand { id: "app.screenshot", label: "Screenshot", params: "{}: inserts a picture of the screen, with this window out of the way (Windows)" },
     UiCommand { id: "app.changePictureDialog", label: "Change Picture…", params: "{}" },
     UiCommand { id: "app.insertAudioDialog", label: "Audio from File…", params: "{}" },
     UiCommand { id: "app.reuseSlidesDialog", label: "Reuse Slides…", params: "{keepFormatting?: bool, path?: string}" },
@@ -98,7 +105,7 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "app.find", label: "Find…", params: "{}" },
     UiCommand { id: "app.replace", label: "Replace…", params: "{}" },
     UiCommand { id: "app.links", label: "Community Links", params: "{}" },
-    UiCommand { id: "tool.set", label: "Tool", params: "{kind: select|shape|textBox|ink, preset?, mode?, color?, width?, toggle?: bool}" },
+    UiCommand { id: "tool.set", label: "Tool", params: "{kind: select|lasso|shape|textBox|ink, preset?, mode?, color?, width?, toggle?: bool}" },
     UiCommand { id: "view.handoutPerPage", label: "Slides per Handout Page", params: "{n: 1|2|3|4|6|9}" },
 ];
 

@@ -96,6 +96,7 @@ fn open_request(purpose: &str) -> PickRequest {
     let request = PickRequest::open(purpose);
     match purpose {
         "picture" => request.filter("Pictures", &["png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff"]),
+        "model" => request.filter("3D models", &["glb", "stl", "obj"]),
         "audio" => request
             .filter("Audio", &["wav", "mp3", "m4a", "m4b", "aac", "flac", "ogg", "oga", "opus", "aif", "aiff", "aifc", "caf", "wma", "weba", "mka"]),
         "video" => request.filter("Video", &["mp4", "m4v", "mov", "webm", "mkv", "wmv"]),

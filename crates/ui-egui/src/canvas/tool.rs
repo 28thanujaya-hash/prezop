@@ -347,7 +347,7 @@ impl CanvasTool for EngineTool<'_> {
             CursorIcon::Copy
         } else {
             match (&session.tool.kind, &session.tool.hover) {
-                (ToolKind::Shape { .. } | ToolKind::Ink { .. }, _) => CursorIcon::Crosshair,
+                (ToolKind::Shape { .. } | ToolKind::Ink { .. } | ToolKind::Lasso, _) => CursorIcon::Crosshair,
                 (ToolKind::TextBox, _) => CursorIcon::Text,
                 (_, Some(Hit::Resize { id, handle })) => resize_cursor(session, *id, *handle),
                 (_, Some(Hit::Rotate { .. })) => CursorIcon::Alias,

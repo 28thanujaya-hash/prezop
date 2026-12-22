@@ -73,11 +73,12 @@ pub fn mods_from(p: &Value) -> Mods {
     Mods { shift: b("shift"), alt: b("alt"), cmd: b("cmd") || b("ctrl") }
 }
 
-/// A tool name (`select`, `textBox`, `shape`, `pen`, `highlighter`, `eraser`) to a [`ToolKind`].
+/// A tool name (`select`, `lasso`, `textBox`, `shape`, `pen`, `highlighter`, `eraser`) to a [`ToolKind`].
 pub fn tool_kind(name: &str, preset: Option<&str>) -> Option<ToolKind> {
     Some(match name {
         "select" | "selection" | "arrow" => ToolKind::Select,
         "textBox" | "text" | "textbox" => ToolKind::TextBox,
+        "lasso" => ToolKind::Lasso,
         "shape" => ToolKind::Shape { preset: preset.unwrap_or("rect").to_string() },
         "pen" => ToolKind::Ink { mode: "pen".into(), color: deckcraft_engine::model::Rgba::BLACK, width: 2.0 },
         "highlighter" => ToolKind::Ink { mode: "highlighter".into(), color: deckcraft_engine::model::Rgba::rgb(255, 230, 0), width: 10.0 },

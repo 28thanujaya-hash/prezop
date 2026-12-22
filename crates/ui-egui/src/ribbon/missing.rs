@@ -9,7 +9,7 @@ use craft::ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _
 use craft::ui::controls::disclosure::DisclosureGlyph;
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::runtime::access::PopupKind;
-use craft::ui::runtime::commands::CommandRef;
+use craft::ui::runtime::commands::{self, CommandRef};
 use serde_json::{Value, json};
 
 fn menu(app: &mut SlideApp, ui: &mut egui::Ui, label: &'static str, icon: Icon, rows: &[(&'static str, &'static str, Value)]) {
@@ -39,6 +39,43 @@ pub(super) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
         design_suggestions(ui);
     });
+    row.group(RibbonGroup::new("home.voice", "Voice", Icon::Record.id().into()), |ui| {
+        run(ui, "Office Clipboard…", Icon::Paste, "view.pane", json!({"pane": "clipboard"}));
+        let why = if deckcraft_engine::dictation::AVAILABLE { "Click in a text box first" } else { "Dictate uses the speech recognition of Windows" };
+        ToggleButton::command("tools.dictate")
+            .icon(Icon::Record.id())
+            .label(tl!("Dictate"))
+            .arrangement(Arrangement::Stacked)
+            .tooltip(TooltipSpec::new(tl!("Dictate: speak, and Windows types what you say")).disabled_text(tl!(why)))
+            .show(ui);
+    });
+}
+
+/// Insert › Screenshot and 3D Models.
+pub(super) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    row.group(RibbonGroup::new("insert.captured", "Images", Icon::Screenshot.id().into()), |ui| {
+        let available = deckcraft_engine::screen_capture::AVAILABLE;
+        let shot = Button::command("app.screenshot").icon(Icon::Screenshot.id()).label(tl!("Screenshot")).arrangement(Arrangement::Stacked).tooltip(
+            TooltipSpec::new(tl!("Screenshot: put a picture of the screen behind PrezoP on the slide"))
+                .disabled_text(tl!("Screenshot works on Windows only")),
+        );
+        if available { shot } else { shot.enabled(false) }.show(ui);
+        const PICK: &str = "app.insertModelDialog";
+        menu(
+            app,
+            ui,
+            "3D Models",
+            Icon::Models3d,
+            &[
+                ("From the Corner…", PICK, json!({"view": "isometric"})),
+                ("From the Front…", PICK, json!({"view": "front"})),
+                ("From the Back…", PICK, json!({"view": "back"})),
+                ("From the Left…", PICK, json!({"view": "left"})),
+                ("From the Right…", PICK, json!({"view": "right"})),
+                ("From the Top…", PICK, json!({"view": "top"})),
+            ],
+        );
+    });
 }
 
 /// Opens the Design Ideas pane, which offers layouts for the slide.
@@ -50,6 +87,8 @@ pub(super) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("draw.replay", "Replay", Icon::InkToShape.id().into()), |ui| {
         Button::command("review.inkReplay").icon(Icon::InkToShape.id()).label(tl!("Ink Replay")).arrangement(Arrangement::Stacked).show(ui);
         run(ui, "Undo Last", Icon::Undo, "edit.undo", json!({}));
+        let can = commands::resolve(ui.ctx(), "edit.repeat").enabled;
+        run(ui, if can { "Repeat" } else { "Can't Repeat" }, Icon::Redo, "edit.repeat", json!({}));
         link(app, ui, "Ink Help", deckcraft_engine::links::APP_PAGE);
     });
 }
@@ -186,6 +225,23 @@ pub(super) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let _ = app.run("window.next", json!({"index": index}));
         }
     });
+    row.group(RibbonGroup::new("view.split", "Window", Icon::More.id().into()), |ui| {
+        const MOVE: &str = "view.moveSplit";
+        menu(
+            app,
+            ui,
+            "Move Split",
+            Icon::More,
+            &[
+                ("Slide List Wider", MOVE, json!({"pane": "slides", "by": 40})),
+                ("Slide List Narrower", MOVE, json!({"pane": "slides", "by": -40})),
+                ("Notes Taller", MOVE, json!({"pane": "notes", "by": 40})),
+                ("Notes Shorter", MOVE, json!({"pane": "notes", "by": -40})),
+                ("Reset", MOVE, json!({"reset": true})),
+            ],
+        );
+    });
+    row.group(RibbonGroup::new("view.macros", "Macros", Icon::Macros.id().into()), |ui| macros(app, ui));
     let tone = app.ui.grayscale;
     row.group(RibbonGroup::new("view.color", "Color/Grayscale", Icon::Grayscale.id().into()), |ui| {
         use crate::textures::Tone;
@@ -202,6 +258,27 @@ pub(super) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     row.group(RibbonGroup::new("view.gridSettings", "Show", Icon::Gridlines.id().into()), |ui| {
         run(ui, "Grid Settings…", Icon::Settings, "view.gridOptions", json!({}));
+    });
+}
+
+/// View › Macros: the list of macros, and recording one.
+fn macros(app: &mut SlideApp, ui: &mut egui::Ui) {
+    let opener = Button::new(tl!("Macros"))
+        .icon(Icon::Macros.id())
+        .arrangement(Arrangement::Stacked)
+        .trailing_icon(DisclosureGlyph::menu_button())
+        .popup(PopupKind::Menu)
+        .show(ui);
+    let recording = app.session.recording.is_some();
+    Menu::new(tl!("Macros")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+        if MenuItem::new(tl!("View Macros…")).show(ui).ran {
+            app.open_dialog("macros", json!({}));
+            cx.request_close();
+        }
+        if MenuItem::new(if recording { tl!("Stop Recording") } else { tl!("Record Macro") }).show(ui).ran {
+            crate::dialogs::macros::record(app, None);
+            cx.request_close();
+        }
     });
 }
 
@@ -618,18 +695,10 @@ fn format_text(app: &mut SlideApp, ui: &mut egui::Ui) {
 /// The buttons of tab `tab` whose feature the app does not have yet.
 fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
     match tab {
-        "Home" => &[("Add-ins", Icon::More), ("Dictate", Icon::Record), ("Office Clipboard…", Icon::Paste)],
-        "Insert" => &[
-            ("Screenshot", Icon::Screenshot),
-            ("3D Models", Icon::Models3d),
-            ("Cameo", Icon::Cameo),
-            ("Object…", Icon::Object),
-            ("Screen Recording…", Icon::ScreenRecording),
-        ],
+        "Home" => &[("Add-ins", Icon::More)],
+        "Insert" => &[("Cameo", Icon::Cameo), ("Object…", Icon::Object), ("Screen Recording…", Icon::ScreenRecording)],
         "Format" => &[("Text Effects", Icon::TextEffects), ("Format Text Effects…", Icon::TextEffects)],
-        "Draw" => {
-            &[("Lasso Select", Icon::LassoSelect), ("Ink to Text", Icon::InkToText), ("Ink to Math", Icon::InkToMath), ("Can't Repeat", Icon::Redo)]
-        }
+        "Draw" => &[("Ink to Text", Icon::InkToText)],
         "Slide Show" => &[
             ("Record", Icon::Record),
             ("Always Use Subtitles", Icon::Subtitles),
@@ -641,7 +710,7 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
             &[("Cameo", Icon::Cameo), ("Screen Recording", Icon::ScreenRecording), ("Export to Video", Icon::Export), ("Reset to Cameo", Icon::Cameo)]
         }
         "Review" => &[("Show Changes", Icon::Compare)],
-        "View" => &[("Arrange All", Icon::NewWindow), ("Cascade", Icon::NewWindow), ("Move Split", Icon::More), ("Macros", Icon::Macros)],
+        "View" => &[("Arrange All", Icon::NewWindow), ("Cascade", Icon::NewWindow)],
         "Help" => &[("Show Training", Icon::Help), ("Get PowerPoint Mobile App", Icon::Help)],
         "Picture Format" => &[("Edit Picture", Icon::ChangePicture)],
         _ => &[],

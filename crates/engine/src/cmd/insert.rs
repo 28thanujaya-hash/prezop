@@ -55,6 +55,15 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         cmd!(query "insert.icons", "Icon Gallery", [], None, "{} → [{name, label, category}]", always, list_icons),
         cmd!(query "shape.presets", "Shape Gallery", [], None, "{} → [{name, label, category}]", always, presets),
+        cmd!(
+            "insert.model3d",
+            "3D Models",
+            ["Insert", "Illustrations"],
+            None,
+            "{path? | data: base64, name: file name ending in .stl|.obj|.glb, view?: isometric|front|back|left|right|top, color?: #RRGGBB, rect?: [x,y,w,h]} → {id} a picture of the model seen from there",
+            has_slide,
+            picture::model_3d
+        ),
         cmd!("insert.textBox", "Text Box", ["Insert", "Text"], None, "{rect?: [x,y,w,h], text?: string}", has_slide, text_box),
         cmd!(
             "insert.picture",

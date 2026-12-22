@@ -14,6 +14,7 @@ use crate::state::ViewMode;
 
 pub mod animation;
 mod background;
+mod clipboard;
 pub(crate) mod color_row;
 pub(crate) mod comments;
 mod designer;
@@ -27,6 +28,7 @@ mod thesaurus;
 
 use animation::animation;
 use background::background;
+use clipboard::clipboard;
 use comments::comments;
 use designer::designer;
 use format_shape::format_shape;
@@ -47,6 +49,7 @@ craft::ui::words! {
         smartart: plain = "Text Pane";
         thesaurus: plain = "Thesaurus";
         revisions: plain = "Revisions";
+        clipboard: plain = "Clipboard";
         pane: plain = "Pane";
         slides: plain = "Slides";
         outline: plain = "Outline";
@@ -54,6 +57,11 @@ craft::ui::words! {
         editor: plain = "Editor";
     }
 }
+
+/// The least and most width of the slide list.
+pub(crate) const THUMBS_LIMITS: (f32, f32) = (150.0, 420.0);
+/// The least and most height of the notes.
+pub(crate) const NOTES_LIMITS: (f32, f32) = (78.0, 400.0);
 
 /// An editor pane or named task pane.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -90,6 +98,7 @@ impl Content<'_, '_> {
                 "smartart" => &words.smartart,
                 "thesaurus" => &words.thesaurus,
                 "revisions" => &words.revisions,
+                "clipboard" => &words.clipboard,
                 _ => &words.pane,
             },
         }
@@ -113,10 +122,10 @@ impl Content<'_, '_> {
 impl PaneContent<Pane> for Content<'_, '_> {
     fn spec(&self, pane: &Pane) -> PaneSpec {
         let (edge, size, min, max) = match pane {
-            Pane::Thumbs => (PaneEdge::Start, 236.0, 150.0, 420.0),
+            Pane::Thumbs => (PaneEdge::Start, 236.0, THUMBS_LIMITS.0, THUMBS_LIMITS.1),
             Pane::Outline => (PaneEdge::Start, 360.0, 240.0, 520.0),
             // Two lines of notes: the notes pane opens at its least height, as 0.19's did.
-            Pane::Notes => (PaneEdge::Bottom, 160.0, 78.0, 400.0),
+            Pane::Notes => (PaneEdge::Bottom, 160.0, NOTES_LIMITS.0, NOTES_LIMITS.1),
             Pane::Task(_) => (PaneEdge::End, 300.0, 240.0, 520.0),
         };
         let mut spec = PaneSpec::new(self.title(pane), PaneState::docked(edge, size), vec2(size, size));
@@ -163,6 +172,7 @@ impl PaneContent<Pane> for Content<'_, '_> {
                 "smartart" => smartart(&mut app, ui),
                 "thesaurus" => thesaurus(&mut app, ui),
                 "revisions" => revisions(&mut app, ui),
+                "clipboard" => clipboard(&mut app, ui),
                 _ => {}
             },
         }

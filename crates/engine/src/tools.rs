@@ -71,6 +71,8 @@ pub enum ToolKind {
         preset: String,
     },
     TextBox,
+    /// Draw › Lasso Select: a loop around what to select.
+    Lasso,
     /// Ink: pen (`pen`, `highlighter`) or `eraser`.
     Ink {
         mode: String,
@@ -195,6 +197,11 @@ enum Drag {
     },
     Marquee {
         start: Point,
+        add: bool,
+    },
+    /// Lasso Select's loop so far; `add` keeps the earlier selection.
+    Lasso {
+        points: Vec<Point>,
         add: bool,
     },
     Create {

@@ -52,6 +52,7 @@ pub(crate) fn publish(app: &mut SlideApp, states: &mut CommandStates) {
     for (id, on) in [
         ("app.home", app.backstage_open()),
         ("format.painter", app.session.painter.is_some()),
+        ("tools.dictate", app.session.dictation.on()),
         ("animation.painter", app.session.anim_painter.is_some()),
         ("animation.preview", app.anim_preview_active()),
         ("slide.hide", app.session.active().and_then(|st| st.current_slide()).is_some_and(|slide| slide.hidden)),
