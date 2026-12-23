@@ -39,8 +39,14 @@ Only what the user sees; internal crate and module names stay DeckCraft so upstr
 | Draw > Lasso Select | Selects what a drawn loop encloses, single pen strokes too | |
 | Draw > Ink to Math | Reads a handwritten equation into a text box | One line of text, not an equation object |
 | Draw > Repeat | Does the last command again (F4) | |
+| Insert > Object | Keeps any file inside the presentation, shown as an icon; right-click > Save Embedded File gives it back | At most 100 MB; the file is not opened or edited inside PrezoP |
+| Draw > Ink to Text | Turns pen writing into typed text | Separate printed letters, digits and common signs of the Latin alphabet, not joined writing |
+| Review > Show Changes | Lists what changed since opening or since the last save; a click goes to the slide | Tells what changed, not who changed it |
+| Picture Format > Edit Picture | Turns, flips, brightens or darkens; saves a copy for another program and loads it back | |
+| View > Arrange All, Cascade | Puts the windows side by side or over one another | Two windows at most: the editor and the view-only second one |
+| Chart Format > Text Effects, Format Text Effects | Shadow and glow on a chart's text | Not for treemap, sunburst and the other newer chart kinds; no reflection |
 
-The code for all but Move Split started from PreseW's. Commands: `edit.repeat`, `edit.clipboardItems`, `edit.pasteItem`, `tools.recordMacro`, `tools.macros`, `tools.runMacro`, `tools.dictate`, `insert.model3d`, `draw.lasso`, `draw.inkToMath`, and in the window `app.screenshot`, `app.insertModelDialog`, `view.moveSplit`.
+The code of the first nine, all but Move Split, started from PreseW's. Commands: `edit.repeat`, `edit.clipboardItems`, `edit.pasteItem`, `tools.recordMacro`, `tools.macros`, `tools.runMacro`, `tools.dictate`, `insert.model3d`, `draw.lasso`, `draw.inkToMath`, `draw.inkToText`, `insert.object`, `object.file`, `review.showChanges`, `chart.textEffects`, and in the window `app.screenshot`, `app.insertModelDialog`, `app.insertObjectDialog`, `app.saveObjectFile`, `app.savePictureCopy`, `window.arrangeAll`, `window.cascade`, `view.moveSplit`.
 
 ## Build
 

@@ -60,13 +60,22 @@ pub(super) fn shadow_preset_id(fx: &Effects) -> &'static str {
 
 /// A row of shadow preset tiles; returns the id of the one clicked.
 pub(super) fn shadow_row(ui: &mut Ui, current: &str) -> Option<&'static str> {
+    shadows_row(ui, current, &SHADOWS)
+}
+
+/// [`shadow_row`] with the shadows a chart's text can have: outer ones.
+pub(super) fn text_shadow_row(ui: &mut Ui, current: &str) -> Option<&'static str> {
+    shadows_row(ui, current, SHADOWS.get(..4).unwrap_or(&SHADOWS))
+}
+
+fn shadows_row(ui: &mut Ui, current: &str, shadows: &[(&'static str, &'static str)]) -> Option<&'static str> {
     let words = Env::of(ui).words::<PresetWords>();
-    let presets: Vec<_> = SHADOWS.iter().map(|&(id, label)| (id, Word::plain(label).into())).collect();
+    let presets: Vec<_> = shadows.iter().map(|&(id, label)| (id, Word::plain(label).into())).collect();
     preset_grid(
         ui,
         words.shadow.as_str(),
         &presets,
-        SHADOWS.iter().find(|(id, _)| *id == current).map(|(id, _)| *id),
+        shadows.iter().find(|(id, _)| *id == current).map(|(id, _)| *id),
         ThumbAspect::new(TILE.x as u16, TILE.y as u16),
         |cx, rect, id| paint_shadow(&cx.painter, rect, id),
     )

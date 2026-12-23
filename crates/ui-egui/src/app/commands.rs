@@ -292,6 +292,8 @@ impl SlideApp {
                 self.ui.grayscale = if self.flag(p, self.ui.grayscale == wanted) { wanted } else { Tone::Color };
             }
             "view.newWindow" => return doc_window::command(self, p),
+            "window.arrangeAll" => return crate::arrange_windows::command(self, crate::arrange_windows::Arrange::Beside),
+            "window.cascade" => return crate::arrange_windows::command(self, crate::arrange_windows::Arrange::Cascade),
             "show.start" => {
                 if let Some(name) = p.get("custom").and_then(Value::as_str).filter(|s| !s.is_empty()) {
                     self.start_custom_show(name, false);
@@ -411,6 +413,9 @@ impl SlideApp {
                 let view = p.get("view").and_then(Value::as_str).unwrap_or("isometric");
                 self.pick_and_run("model", "insert.model3d", json!({"view": view}));
             }
+            "app.insertObjectDialog" => self.pick_and_insert("object", "insert.object"),
+            "app.saveObjectFile" => self.save_object_file()?,
+            "app.savePictureCopy" => self.save_picture_copy()?,
             "app.screenshot" => self.start_screenshot()?,
             "app.changePictureDialog" => self.pick_and_insert("picture", "picture.change"),
             "app.insertAudioDialog" => self.pick_and_insert("audio", "insert.audio"),

@@ -1,4 +1,4 @@
-//! Draw tab commands over the slide's ink: Lasso Select and Ink to Math.
+//! Draw tab commands over the slide's ink: Lasso Select, Ink to Text and Ink to Math.
 
 use deckcraft_geom::{Point, Xfrm};
 use deckcraft_model::{InkStroke, Shape, ShapeId, ShapeKind};
@@ -17,6 +17,15 @@ pub fn specs() -> Vec<CommandSpec> {
             "{points: [[x, y], …] slide pt (≥ 3), add?: bool} → {selected: [ids]} selects the pen strokes and shapes inside the loop",
             has_slide,
             lasso
+        ),
+        cmd!(
+            "draw.inkToText",
+            "Ink to Text",
+            ["Draw", "Convert"],
+            None,
+            "{} → {id, text} reads the selected handwriting, else all of the slide's, and puts it in a text box in its place. Reads separate (printed) Latin letters, digits and common punctuation, not joined writing",
+            has_slide,
+            ink_to_text
         ),
         cmd!(
             "draw.inkToMath",
@@ -213,48 +222,85 @@ fn one_line(linear: &str) -> String {
     out
 }
 
-fn ink_to_math(s: &mut Session, _p: &Value) -> Result<Value> {
-    const CMD: &str = "draw.inkToMath";
+/// Handwriting on the slide, taken to be read.
+struct Written {
+    shapes: Vec<ShapeId>,
+    strokes: Vec<crate::ink_math::Stroke>,
+    color: Option<deckcraft_color::Rgba>,
+    /// Its left, top, right and bottom edges, slide points.
+    bounds: [f32; 4],
+}
+
+/// The selected handwriting, else all of the slide's; `None` when there is none.
+fn handwriting(s: &Session) -> Result<Option<Written>> {
     let st = s.doc()?;
     let ink = |sh: &&Shape| matches!(sh.kind, ShapeKind::Ink { .. });
     let picked: Vec<ShapeId> = st.selected_shapes().into_iter().filter(ink).map(|sh| sh.id).collect();
-    let mut ids = vec![];
+    let mut shapes = vec![];
     let mut strokes: Vec<crate::ink_math::Stroke> = vec![];
     let mut color = None;
     for sh in st.shapes().iter().filter(ink).filter(|sh| picked.is_empty() || picked.contains(&sh.id)) {
         let ShapeKind::Ink { strokes: drawn } = &sh.kind else { continue };
         let place = xfrm_of(&st.doc, &st.selection, sh);
-        ids.push(sh.id);
+        shapes.push(sh.id);
         color = color.or_else(|| drawn.first().map(|k| k.color));
         strokes.extend(drawn.iter().map(|k| stroke_points(k, &place).into_iter().map(|p| [p.x as f32, p.y as f32]).collect()));
     }
     strokes.retain(|k: &crate::ink_math::Stroke| !k.is_empty());
-    let Some(first) = strokes.first().and_then(|k| k.first()).copied() else {
-        return Err(bad(CMD, "write an equation with the pen first"));
-    };
-    if strokes.len() > crate::ink_math::MAX_STROKES {
-        return Err(bad(CMD, "that is too much ink for one equation; pick part of it with Lasso Select"));
-    }
-    let linear = crate::ink_math::read(&strokes)
-        .ok_or_else(|| bad(CMD, "that writing could not be read as an equation. Write it larger, with space between the signs"))?;
-    let text = one_line(&linear);
-    let (lo, hi) =
-        strokes.iter().flatten().fold((first, first), |(lo, hi), p| ([lo[0].min(p[0]), lo[1].min(p[1])], [hi[0].max(p[0]), hi[1].max(p[1])]));
+    let Some([x, y]) = strokes.first().and_then(|k| k.first()).copied() else { return Ok(None) };
+    let bounds = strokes.iter().flatten().fold([x, y, x, y], |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])]);
+    Ok(Some(Written { shapes, strokes, color, bounds }))
+}
+
+/// Puts a text box of `text`, `size` pt, where `ink` was, in the ink's colour. → its id
+fn replace_ink(s: &mut Session, cmd: &str, ink: &Written, text: &str, size: f64, italic: bool) -> Result<Value> {
     s.edit(|doc, sel| {
-        let list = crate::shapes_mut(doc, sel).ok_or_else(|| bad(CMD, "no slide"))?;
-        super::edit::remove_shapes(list, &ids);
+        let list = crate::shapes_mut(doc, sel).ok_or_else(|| bad(cmd, "no slide"))?;
+        super::edit::remove_shapes(list, &ink.shapes);
         sel.shapes.clear();
         sel.text = None;
         Ok(())
     })?;
-    let made = s.execute("insert.textBox", &json!({"rect": [lo[0], lo[1], 0.0, hi[1] - lo[1]], "text": text}))?;
-    s.execute("format.italic", &json!({"on": true}))?;
-    // About as tall as it was written.
-    s.execute("format.size", &json!({"size": f64::from(hi[1] - lo[1]).clamp(18.0, 60.0).round()}))?;
-    if let Some(c) = color {
+    let [x0, y0, _, y1] = ink.bounds;
+    let made = s.execute("insert.textBox", &json!({"rect": [x0, y0, 0.0, y1 - y0], "text": text}))?;
+    if italic {
+        s.execute("format.italic", &json!({"on": true}))?;
+    }
+    s.execute("format.size", &json!({"size": size}))?;
+    if let Some(c) = ink.color {
         s.execute("format.color", &json!({"color": format!("#{:02X}{:02X}{:02X}", c.r, c.g, c.b)}))?;
     }
-    Ok(json!({"id": made["id"], "text": text}))
+    Ok(made["id"].clone())
+}
+
+fn ink_to_math(s: &mut Session, _p: &Value) -> Result<Value> {
+    const CMD: &str = "draw.inkToMath";
+    let ink = handwriting(s)?.ok_or_else(|| bad(CMD, "write an equation with the pen first"))?;
+    if ink.strokes.len() > crate::ink_math::MAX_STROKES {
+        return Err(bad(CMD, "that is too much ink for one equation; pick part of it with Lasso Select"));
+    }
+    let linear = crate::ink_math::read(&ink.strokes)
+        .ok_or_else(|| bad(CMD, "that writing could not be read as an equation. Write it larger, with space between the signs"))?;
+    let text = one_line(&linear);
+    // About as tall as it was written.
+    let size = f64::from(ink.bounds[3] - ink.bounds[1]).clamp(18.0, 60.0).round();
+    let id = replace_ink(s, CMD, &ink, &text, size, true)?;
+    Ok(json!({"id": id, "text": text}))
+}
+
+fn ink_to_text(s: &mut Session, _p: &Value) -> Result<Value> {
+    const CMD: &str = "draw.inkToText";
+    let ink = handwriting(s)?.ok_or_else(|| bad(CMD, "write something with the pen first"))?;
+    if ink.strokes.len() > crate::ink_text::MAX_STROKES {
+        return Err(bad(CMD, "that is too much ink at once; pick part of it with Lasso Select"));
+    }
+    let dictionary = crate::spell::dictionary("en-US");
+    let read = crate::ink_text::read(&ink.strokes, dictionary.as_deref())
+        .ok_or_else(|| bad(CMD, "that writing could not be read. Write larger, separate letters, not joined ones"))?;
+    // Capitals are about 0.7 of the font size.
+    let size = (f64::from(read.capital) / 0.7).clamp(12.0, 96.0).round();
+    let id = replace_ink(s, CMD, &ink, &read.text, size, false)?;
+    Ok(json!({"id": id, "text": read.text}))
 }
 
 #[cfg(test)]
@@ -331,6 +377,22 @@ mod tests {
         assert_eq!(strokes(&s), [4]);
         s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
         assert!(s.execute("draw.inkToMath", &json!({})).is_err(), "no ink to read");
+    }
+
+    #[test]
+    fn handwriting_becomes_a_text_box_in_its_place() {
+        let mut s = slide();
+        // Hi, with the dot of the i.
+        pen(&mut s, &[(100.0, 100.0), (100.0, 120.0), (100.0, 140.0)]);
+        pen(&mut s, &[(122.0, 100.0), (122.0, 120.0), (122.0, 140.0)]);
+        pen(&mut s, &[(100.0, 120.0), (111.0, 120.0), (122.0, 120.0)]);
+        pen(&mut s, &[(130.0, 116.0), (130.0, 128.0), (130.0, 140.0)]);
+        pen(&mut s, &[(130.0, 106.0), (130.5, 107.0)]);
+        let made = s.execute("draw.inkToText", &json!({})).unwrap();
+        assert_eq!(made["text"], "Hi");
+        assert_eq!(strokes(&s), [0]);
+        s.execute("edit.undo", &json!({})).unwrap();
+        assert_eq!(strokes(&s), [5]);
     }
 
     #[test]

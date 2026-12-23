@@ -132,6 +132,7 @@ pub fn open_sample(s: &mut Session) -> Result<()> {
         st.history.undo.clear();
         st.history.redo.clear();
         st.saved_doc = st.doc.clone();
+        st.opened_doc = st.doc.clone();
         st.title = "Northern Lights".into();
     }
     Ok(())

@@ -270,6 +270,47 @@ fn apply_subtotals_and_bars(c: &mut deckcraft_model::chart::Chart, p: &Value, su
     }
 }
 
+/// Format › Text Effects: the shadow and glow of all the chart's text.
+pub(super) fn chart_text_effects(s: &mut Session, p: &Value) -> Result<Value> {
+    use crate::cmd::shape::appearance::{adjust_glow, adjust_shadow, glow_preset, shadow_preset};
+    const CMD: &str = "chart.textEffects";
+    // `glow: null` clears the glow, so a null counts there.
+    if p.get("glow").is_none() {
+        crate::cmd::require_any(p, CMD, &["shadow", "shadowProps", "glowProps", "reset"])?;
+    }
+    let shadow = match p.get("shadow") {
+        None => None,
+        // Text is drawn with a plain outer shadow only.
+        Some(v) if v.as_str().is_some_and(|v| !matches!(v, "none" | "outer" | "bottom" | "center")) => {
+            return Err(bad(CMD, "`shadow` is none, outer, bottom, center or an object"));
+        }
+        Some(v) => Some(shadow_preset(v).flatten().map(|x| deckcraft_model::style::Shadow { inner: false, ..x })),
+    };
+    with_chart(s, p, CMD, |c| {
+        if c.kind.is_chartex() {
+            return Err(bad(CMD, "this kind of chart can't keep text effects in a file yet"));
+        }
+        let fx = &mut c.text_effects;
+        if bool_param(p, "reset") == Some(true) {
+            *fx = Default::default();
+        }
+        if let Some(x) = &shadow {
+            fx.shadow.clone_from(x);
+        }
+        if let Some(v) = p.get("glow") {
+            fx.glow = glow_preset(v).filter(|g| g.radius > 0.0);
+        }
+        if let Some(v) = p.get("shadowProps").filter(|v| v.is_object()) {
+            adjust_shadow(&mut fx.shadow, v, CMD)?;
+        }
+        if let Some(v) = p.get("glowProps").filter(|v| v.is_object()) {
+            adjust_glow(&mut fx.glow, v);
+        }
+        c.raw = None;
+        Ok(())
+    })
+}
+
 /// Format › Shape Fill and Shape Outline of one data series, or of all of them.
 pub(super) fn chart_series(s: &mut Session, p: &Value) -> Result<Value> {
     use deckcraft_model::style::{Fill, Line};
@@ -429,4 +470,43 @@ pub(super) fn chart_options(s: &mut Session, p: &Value) -> Result<Value> {
         c.raw = None;
         Ok(())
     })
+}
+
+#[cfg(test)]
+mod text_effects_tests {
+    use crate::Session;
+    use deckcraft_model::ShapeKind;
+    use deckcraft_model::chart::TextEffects;
+    use serde_json::json;
+
+    fn effects(s: &Session) -> TextEffects {
+        let chart = |k: &ShapeKind| if let ShapeKind::Chart(c) = k { Some(c.text_effects.clone()) } else { None };
+        s.doc().unwrap().shapes().iter().find_map(|x| chart(&x.kind)).unwrap()
+    }
+
+    #[test]
+    fn chart_text_effects_are_drawn_saved_and_kept() {
+        let mut s = Session::with_new();
+        s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+        s.execute("insert.chart", &json!({"type": "column"})).unwrap();
+        let drawn = |s: &Session| {
+            let doc = &s.doc().unwrap().doc;
+            deckcraft_render::render_slide(doc, 1, &deckcraft_render::RenderOpts::default()).pixels
+        };
+        let plain = drawn(&s);
+        s.execute("chart.textEffects", &json!({"shadow": "outer", "glow": 8})).unwrap();
+        let set = effects(&s);
+        assert!(set.shadow.is_some() && set.glow.is_some());
+        assert_ne!(plain, drawn(&s));
+
+        let saved = s.execute("file.saveBytes", &json!({"format": "pptx"})).unwrap()["data"].clone();
+        let mut back = Session::new();
+        back.execute("file.openBytes", &json!({"name": "a.pptx", "data": saved})).unwrap();
+        back.execute("slide.go", &json!({"index": 1})).unwrap();
+        let read = effects(&back);
+        assert!(read.shadow.is_some() && read.glow.is_some());
+        back.execute("edit.selectAll", &json!({})).unwrap();
+        back.execute("chart.textEffects", &json!({"shadow": "none", "glow": null})).unwrap();
+        assert!(effects(&back).is_empty());
+    }
 }

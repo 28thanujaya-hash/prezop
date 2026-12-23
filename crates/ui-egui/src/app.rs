@@ -210,6 +210,7 @@ impl SlideApp {
             selpane: Default::default(),
             align_to: None,
             doc_window: None,
+            arrange_windows: None,
             sorter: Default::default(),
             recent_checked: HashMap::new(),
             pending_files: Vec::new(),
@@ -533,6 +534,7 @@ impl SlideApp {
         self.opening_ui(ui);
         // PLAN: assumed doc_window::show(&mut SlideApp, &mut Ui) (shell-w3)
         doc_window::show(self, ui);
+        crate::arrange_windows::show(self, ui.ctx());
         toast::note_missing_fonts(self);
         if self.palette_open {
             let entries = menus::palette_entries(&self.session);

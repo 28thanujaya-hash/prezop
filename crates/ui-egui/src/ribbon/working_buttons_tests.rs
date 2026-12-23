@@ -36,7 +36,7 @@ fn unbuilt_features_stay_on_the_ribbon_in_grey() {
     use egui_kittest::kittest::NodeT as _;
     assert!(!include_str!("missing.rs").contains("app.notice"), "a button that only shows a message is not a working button");
     for (tab, label) in
-        [("Insert", "Object…"), ("Draw", "Ink to Text"), ("Slide Show", "Rehearse with Coach"), ("Record", "Cameo"), ("View", "Cascade")]
+        [("Insert", "Screen Recording…"), ("Home", "Add-ins"), ("Slide Show", "Rehearse with Coach"), ("Record", "Cameo"), ("Help", "Show Training")]
     {
         let mut h = harness(blank(), tab);
         h.set_size(egui::vec2(6000.0, 900.0));
@@ -331,4 +331,86 @@ fn lasso_select_and_ink_to_math_work_from_the_draw_tab() {
     h.run_steps(3);
     click(&mut h, "Ink to Math");
     assert_eq!(words(h.state().session.active().unwrap().selected_shapes()[0]), "1=1");
+}
+
+#[test]
+fn ink_to_text_types_what_was_written() {
+    use egui_kittest::kittest::NodeT as _;
+    let mut h = wide(blank(), "Draw");
+    assert!(h.get_by_label("Ink to Text").accesskit_node().is_disabled());
+    let written = [
+        [(100.0, 100.0), (100.0, 160.0)],
+        [(100.0, 160.0), (136.0, 160.0)],
+        [(150.0, 100.0), (150.0, 160.0)],
+        [(190.0, 100.0), (190.0, 160.0)],
+        [(172.0, 100.0), (208.0, 100.0)],
+    ];
+    pen(&mut h.state_mut().session, &written);
+    h.run_steps(3);
+    click(&mut h, "Ink to Text");
+    assert_eq!(words(h.state().session.active().unwrap().selected_shapes()[0]), "LIT");
+}
+
+#[test]
+fn a_chart_takes_text_effects_from_the_menu_and_the_pane() {
+    let mut s = blank();
+    s.execute("insert.chart", &json!({"type": "column"})).unwrap();
+    let mut h = wide(s, "Format");
+    let effects = |h: &Harness<'_, SlideApp>| match &h.state().session.active().unwrap().selected_shapes()[0].kind {
+        ShapeKind::Chart(c) => c.text_effects.clone(),
+        _ => panic!("the chart is selected"),
+    };
+    click(&mut h, "Text Effects");
+    click(&mut h, "Shadow Below");
+    click(&mut h, "Text Effects");
+    click(&mut h, "Glow, 11 pt");
+    assert!(effects(&h).shadow.is_some() && effects(&h).glow.is_some());
+    click(&mut h, "Format Text Effects…");
+    assert_eq!(h.state().ui.pane.as_deref(), Some("textEffects"));
+    click(&mut h, "Reset Effects");
+    assert!(effects(&h).is_empty());
+}
+
+#[test]
+fn show_changes_lists_what_changed_and_goes_there() {
+    let mut s = blank();
+    s.execute("slide.go", &json!({"index": 0})).unwrap();
+    let mut h = wide(s, "Review");
+    click(&mut h, "Show Changes");
+    assert_eq!(h.state().ui.pane.as_deref(), Some("changes"));
+    h.get_all_by_label_contains("Slide 2 added").last().unwrap().click();
+    h.run_steps(3);
+    assert_eq!(h.state().session.active().unwrap().selection.slide, 1);
+}
+
+#[test]
+fn edit_picture_turns_and_brightens_the_picture() {
+    let mut h = super::picture_styles_tests::picture_format(6000.0);
+    for choice in ["Rotate Right 90°", "Brighter", "Brighter"] {
+        click(&mut h, "Edit Picture");
+        h.get_all_by_label(choice).last().unwrap().click();
+        h.run_steps(3);
+    }
+    let one = |h: &Harness<'_, SlideApp>| h.state().session.active().unwrap().selected_shapes()[0].clone();
+    let ShapeKind::Picture { fill } = &one(&h).kind else { panic!("a picture") };
+    assert_eq!(one(&h).xfrm.unwrap().rot, 90.0);
+    assert!(fill.adjust.brightness > 0.15, "each press adds to the last");
+}
+
+#[test]
+fn arranging_windows_opens_the_other_presentation_beside_the_editor() {
+    let mut s = Session::with_new();
+    s.execute("file.new", &json!({})).unwrap();
+    s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+    s.set_active(0);
+    let other = s.documents()[1].uid;
+    let mut h = wide(s, "View");
+    click(&mut h, "Arrange All");
+    assert_eq!(h.state().doc_window.as_ref().map(|w| w.uid), Some(other));
+    for _ in 0..70 {
+        h.run_steps(1);
+    }
+    assert!(h.state().arrange_windows.is_none(), "it does not wait for ever");
+    click(&mut h, "Cascade");
+    assert_eq!(h.state().doc_window.as_ref().map(|w| w.uid), Some(other), "the second window stays");
 }

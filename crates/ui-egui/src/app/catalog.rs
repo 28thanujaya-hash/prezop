@@ -50,7 +50,7 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand {
         id: "view.pane",
         label: "Task Pane",
-        params: "{pane: format|animation|selection|comments|designer|background|smartart|clipboard|null}",
+        params: "{pane: format|animation|selection|comments|designer|background|smartart|clipboard|changes|textEffects|null}",
     },
     UiCommand { id: "review.thesaurusPane", label: "Thesaurus", params: "{word?}: open the Thesaurus pane on the selected word" },
     UiCommand { id: "view.moveSplit", label: "Move Split", params: "{pane?: slides|notes, by?: points} | {reset: true} → {slides, notes}" },
@@ -59,6 +59,8 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "view.dark", label: "Dark Mode", params: "{on?: bool}" },
     UiCommand { id: "view.grayscale", label: "Grayscale", params: "{on?: bool, blackWhite?: bool}" },
     UiCommand { id: "view.newWindow", label: "New Window", params: "{on?: bool, slide?: index, delta?: int}" },
+    UiCommand { id: "window.arrangeAll", label: "Arrange All", params: "{}: puts the windows of this app side by side → {windows}" },
+    UiCommand { id: "window.cascade", label: "Cascade", params: "{}: puts the windows of this app over one another → {windows}" },
     UiCommand { id: "show.start", label: "Slide Show", params: "{from?: index, custom?: name, rehearse?: bool}" },
     UiCommand {
         id: "show.presenter",
@@ -87,6 +89,9 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "app.smartArtPictureDialog", label: "Insert Picture in Diagram…", params: "{id?, index}" },
     UiCommand { id: "app.insertModelDialog", label: "3D Model from File…", params: "{view?: isometric|front|back|left|right|top}" },
     UiCommand { id: "app.screenshot", label: "Screenshot", params: "{}: inserts a picture of the screen, with this window out of the way (Windows)" },
+    UiCommand { id: "app.insertObjectDialog", label: "Object…", params: "{}: picks a file to keep in the presentation" },
+    UiCommand { id: "app.saveObjectFile", label: "Save Embedded File…", params: "{}: saves a copy of the file kept in the selected object" },
+    UiCommand { id: "app.savePictureCopy", label: "Save a Copy of the Picture…", params: "{}: saves the selected picture as a file" },
     UiCommand { id: "app.changePictureDialog", label: "Change Picture…", params: "{}" },
     UiCommand { id: "app.insertAudioDialog", label: "Audio from File…", params: "{}" },
     UiCommand { id: "app.reuseSlidesDialog", label: "Reuse Slides…", params: "{keepFormatting?: bool, path?: string}" },

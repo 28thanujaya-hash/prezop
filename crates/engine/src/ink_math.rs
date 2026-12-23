@@ -11,28 +11,28 @@ const CLOUD: usize = 48;
 pub const MAX_STROKES: usize = 200;
 
 #[derive(Clone, Copy, Debug)]
-struct Frame {
-    x0: f32,
-    y0: f32,
-    x1: f32,
-    y1: f32,
+pub(crate) struct Frame {
+    pub x0: f32,
+    pub y0: f32,
+    pub x1: f32,
+    pub y1: f32,
 }
 
 impl Frame {
-    fn of<'a>(points: impl Iterator<Item = &'a [f32; 2]>) -> Frame {
+    pub fn of<'a>(points: impl Iterator<Item = &'a [f32; 2]>) -> Frame {
         let none = Frame { x0: f32::INFINITY, y0: f32::INFINITY, x1: f32::NEG_INFINITY, y1: f32::NEG_INFINITY };
         points.fold(none, |f, [x, y]| Frame { x0: f.x0.min(*x), y0: f.y0.min(*y), x1: f.x1.max(*x), y1: f.y1.max(*y) })
     }
-    fn w(&self) -> f32 {
+    pub fn w(&self) -> f32 {
         self.x1 - self.x0
     }
-    fn h(&self) -> f32 {
+    pub fn h(&self) -> f32 {
         self.y1 - self.y0
     }
-    fn cx(&self) -> f32 {
+    pub fn cx(&self) -> f32 {
         (self.x0 + self.x1) / 2.0
     }
-    fn cy(&self) -> f32 {
+    pub fn cy(&self) -> f32 {
         (self.y0 + self.y1) / 2.0
     }
 }
@@ -97,7 +97,7 @@ n|5,0 10,100 15,35 50,2 82,18 88,100
 ";
 
 /// A mark as [`CLOUD`] points spread evenly along its strokes, fitted about its middle.
-fn cloud(strokes: &[Stroke]) -> Vec<[f32; 2]> {
+pub(crate) fn cloud(strokes: &[Stroke]) -> Vec<[f32; 2]> {
     let length = |s: &Stroke| s.windows(2).map(|w| distance(w[0], w[1])).sum::<f32>();
     let total: f32 = strokes.iter().map(length).sum();
     let mut out = Vec::with_capacity(CLOUD);
@@ -127,7 +127,7 @@ fn cloud(strokes: &[Stroke]) -> Vec<[f32; 2]> {
 }
 
 /// A mark's width against its height, as a logarithm, within what handwriting gives.
-fn slant(f: &Frame) -> f32 {
+pub(crate) fn slant(f: &Frame) -> f32 {
     ((f.w() + 1e-3) / (f.h() + 1e-3)).ln().clamp(-1.8, 1.8)
 }
 
@@ -147,7 +147,7 @@ fn distance(a: [f32; 2], b: [f32; 2]) -> f32 {
 
 /// How far `a`'s points are from `b`'s, each matched to the nearest one still free, whichever way
 /// and in whichever order the strokes were drawn.
-fn apart(a: &[[f32; 2]], b: &[[f32; 2]]) -> f32 {
+pub(crate) fn apart(a: &[[f32; 2]], b: &[[f32; 2]]) -> f32 {
     let one_way = |a: &[[f32; 2]], b: &[[f32; 2]], start: usize| {
         let mut free = vec![true; b.len()];
         let mut sum = 0.0;

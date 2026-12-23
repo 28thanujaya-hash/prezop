@@ -184,6 +184,12 @@ fn shape_items(app: &mut SlideApp, ui: &mut Ui) {
     if picture {
         MenuItem::command("app.changePictureDialog").label(tl!("Change Picture…")).show(ui);
     }
+    let holds_file = app.session.active().is_some_and(|st| {
+        st.selected_shapes().iter().any(|x| matches!(&x.kind, deckcraft_model::ShapeKind::Opaque { xml, .. } if xml.contains("oleObj")))
+    });
+    if holds_file {
+        MenuItem::command("app.saveObjectFile").label(tl!("Save Embedded File…")).show(ui);
+    }
     for (label, id) in [("Link…", "hyperlink"), ("Edit Alt Text…", "altText")] {
         if MenuItem::new(tl!(label)).show(ui).ran {
             app.open_dialog(id, json!({}));

@@ -1,8 +1,8 @@
 //! View › New Window: one more window on the same presentation.
 //!
 //! The window shows that document live, on its own slide, and does not move the editor's
-//! selection. It does not edit, and Arrange All is not here. Closing the window leaves the
-//! presentation open.
+//! selection. It does not edit. Arrange All and Cascade place it (`arrange_windows.rs`). Closing
+//! the window leaves the presentation open.
 
 use craft::theme::Variant;
 use craft::ui::bars::{Bar, BarKind};

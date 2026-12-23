@@ -96,6 +96,8 @@ fn open_request(purpose: &str) -> PickRequest {
     let request = PickRequest::open(purpose);
     match purpose {
         "picture" => request.filter("Pictures", &["png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff"]),
+        // Any file at all.
+        "object" => request,
         "model" => request.filter("3D models", &["glb", "stl", "obj"]),
         "audio" => request
             .filter("Audio", &["wav", "mp3", "m4a", "m4b", "aac", "flac", "ogg", "oga", "opus", "aif", "aiff", "aifc", "caf", "wma", "weba", "mka"]),
@@ -928,6 +930,35 @@ impl SlideApp {
     fn file_failure(&mut self, reason: String) -> SaveOutcome {
         self.set_status(reason.clone());
         SaveOutcome::Failed(reason)
+    }
+
+    /// Saves a copy of the file kept in the selected object.
+    pub(crate) fn save_object_file(&mut self) -> Result<(), String> {
+        let st = self.session.active().ok_or("no presentation is open")?;
+        let file = st.selected_shapes().first().and_then(|x| deckcraft_engine::cmd::insert::object::file_in(&st.doc, x));
+        let (name, bytes) = file.ok_or("select an object that holds a file")?;
+        let uid = st.uid;
+        self.save_copy_of(uid, name, bytes)
+    }
+
+    /// Saves the selected picture as a file, to change in another program and load again.
+    pub(crate) fn save_picture_copy(&mut self) -> Result<(), String> {
+        let st = self.session.active().ok_or("no presentation is open")?;
+        let media = st.selected_shapes().iter().find_map(|x| match &x.kind {
+            deckcraft_model::ShapeKind::Picture { fill } => st.doc.media.iter().find(|m| m.id == fill.media),
+            _ => None,
+        });
+        let media = media.ok_or("select a picture")?;
+        let name = media.name.rsplit(['/', '\\']).next().filter(|n| !n.is_empty()).unwrap_or("picture.png").to_string();
+        let (uid, bytes) = (st.uid, media.data.to_vec());
+        self.save_copy_of(uid, name, bytes)
+    }
+
+    fn save_copy_of(&mut self, uid: u64, name: String, bytes: Vec<u8>) -> Result<(), String> {
+        match self.submit_save(uid, SaveSource::Copy, vec![(name.clone(), bytes)], &name, false, None) {
+            SaveOutcome::Failed(why) => Err(why),
+            _ => Ok(()),
+        }
     }
 
     fn submit_save(

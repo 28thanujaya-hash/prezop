@@ -104,7 +104,7 @@ pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape) 
 }
 
 /// An effect amount reads in whole units, so a preset's half-point blur reads "0 pt".
-fn slider(ui: &mut Ui, label: &'static str, value: f64, range: std::ops::RangeInclusive<f64>, unit: UnitKind) -> Option<f64> {
+pub(crate) fn slider(ui: &mut Ui, label: &'static str, value: f64, range: std::ops::RangeInclusive<f64>, unit: UnitKind) -> Option<f64> {
     SliderField::new(Word::plain(label), Bind::given(value), range)
         .unit_kind(unit)
         .field_decimals(FieldDecimals::Fixed(0))

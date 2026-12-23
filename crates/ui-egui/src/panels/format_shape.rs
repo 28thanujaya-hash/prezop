@@ -1,6 +1,7 @@
 //! Shape formatting uses command-backed fields seeded from the selected document object.
 
 mod effects;
+pub(super) use effects::slider as amount_slider;
 mod size;
 
 use craft::behavior::Mixed;

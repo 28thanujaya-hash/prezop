@@ -24,7 +24,7 @@ pub fn needs_filters(pres: &Presentation, slide: &Slide) -> bool {
                 return;
             }
             let (e, _) = resolve::effects(&rctx, s);
-            if e.is_some_and(|e| !e.is_empty()) || text_has_effects(&rctx, s) {
+            if e.is_some_and(|e| !e.is_empty()) || text_has_effects(&rctx, s) || chart_text_has_effects(s) {
                 any = true;
             }
         });
@@ -35,6 +35,10 @@ pub fn needs_filters(pres: &Presentation, slide: &Slide) -> bool {
     }
     check(&rctx.master.shapes);
     any
+}
+
+fn chart_text_has_effects(s: &Shape) -> bool {
+    matches!(&s.kind, deckcraft_model::ShapeKind::Chart(c) if !c.text_effects.is_empty())
 }
 
 /// Does the shape's text have a shadow or glow (on a run, in its paragraph's `defRPr`, in its list

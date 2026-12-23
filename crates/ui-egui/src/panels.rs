@@ -14,6 +14,7 @@ use crate::state::ViewMode;
 
 pub mod animation;
 mod background;
+mod changes;
 mod clipboard;
 pub(crate) mod color_row;
 pub(crate) mod comments;
@@ -24,10 +25,12 @@ mod preset_grid;
 // PLAN: plan error: panels-w13 must supply panels/revisions.rs and revisions(app, ui).
 mod revisions;
 mod smartart;
+mod text_effects;
 mod thesaurus;
 
 use animation::animation;
 use background::background;
+use changes::changes;
 use clipboard::clipboard;
 use comments::comments;
 use designer::designer;
@@ -35,6 +38,7 @@ use format_shape::format_shape;
 pub(crate) use format_shape::text_transparency_slider;
 use revisions::revisions;
 use smartart::smartart;
+use text_effects::text_effects;
 use thesaurus::thesaurus;
 
 craft::ui::words! {
@@ -50,6 +54,8 @@ craft::ui::words! {
         thesaurus: plain = "Thesaurus";
         revisions: plain = "Revisions";
         clipboard: plain = "Clipboard";
+        changes: plain = "Changes";
+        text_effects: plain = "Format Text Effects";
         pane: plain = "Pane";
         slides: plain = "Slides";
         outline: plain = "Outline";
@@ -99,6 +105,8 @@ impl Content<'_, '_> {
                 "thesaurus" => &words.thesaurus,
                 "revisions" => &words.revisions,
                 "clipboard" => &words.clipboard,
+                "changes" => &words.changes,
+                "textEffects" => &words.text_effects,
                 _ => &words.pane,
             },
         }
@@ -173,6 +181,8 @@ impl PaneContent<Pane> for Content<'_, '_> {
                 "thesaurus" => thesaurus(&mut app, ui),
                 "revisions" => revisions(&mut app, ui),
                 "clipboard" => clipboard(&mut app, ui),
+                "changes" => changes(&mut app, ui),
+                "textEffects" => text_effects(&mut app, ui),
                 _ => {}
             },
         }

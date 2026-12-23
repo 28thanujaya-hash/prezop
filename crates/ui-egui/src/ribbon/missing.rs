@@ -51,7 +51,7 @@ pub(super) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
 }
 
-/// Insert › Screenshot and 3D Models.
+/// Insert › Screenshot, 3D Models and Object.
 pub(super) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("insert.captured", "Images", Icon::Screenshot.id().into()), |ui| {
         let available = deckcraft_engine::screen_capture::AVAILABLE;
@@ -75,6 +75,14 @@ pub(super) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 ("From the Top…", PICK, json!({"view": "top"})),
             ],
         );
+    });
+    row.group(RibbonGroup::new("insert.object", "Text", Icon::Object.id().into()), |ui| {
+        Button::command("app.insertObjectDialog")
+            .icon(Icon::Object.id())
+            .label(tl!("Object…"))
+            .arrangement(Arrangement::Stacked)
+            .tooltip(TooltipSpec::new(tl!("Object: keep any file inside the presentation, shown as an icon")))
+            .show(ui);
     });
 }
 
@@ -225,6 +233,20 @@ pub(super) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let _ = app.run("window.next", json!({"index": index}));
         }
     });
+    row.group(RibbonGroup::new("view.place", "Window", Icon::NewWindow.id().into()), |ui| {
+        for (label, id, tip) in [
+            ("Arrange All", "window.arrangeAll", "Arrange All: put the open windows side by side"),
+            ("Cascade", "window.cascade", "Cascade: put the open windows over one another"),
+        ] {
+            Button::command(id)
+                .icon(Icon::NewWindow.id())
+                .label(tl!(label))
+                .arrangement(Arrangement::Stacked)
+                .enabled(!open.is_empty() && !cfg!(target_arch = "wasm32"))
+                .tooltip(TooltipSpec::new(tl!(tip)).disabled_text(tl!("Windows can be arranged in the desktop app only")))
+                .show(ui);
+        }
+    });
     row.group(RibbonGroup::new("view.split", "Window", Icon::More.id().into()), |ui| {
         const MOVE: &str = "view.moveSplit";
         menu(
@@ -356,6 +378,35 @@ pub(super) fn picture(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             ],
         );
     });
+    let adjust = app.session.active().and_then(|d| {
+        d.selected_shapes().iter().find_map(|s| match &s.kind {
+            deckcraft_model::ShapeKind::Picture { fill } => Some((fill.adjust.brightness, fill.adjust.contrast)),
+            _ => None,
+        })
+    });
+    let (light, contrast) = adjust.unwrap_or_default();
+    let step = |key: &str, from: f64, by: f64| json!({key: ((from + by).clamp(-1.0, 1.0) * 100.0).round() / 100.0});
+    row.group(RibbonGroup::new("picture.edit", "Adjust", Icon::ChangePicture.id().into()), |ui| {
+        menu(
+            app,
+            ui,
+            "Edit Picture",
+            Icon::ChangePicture,
+            &[
+                ("Rotate Right 90°", "arrange.rotateRight", json!({})),
+                ("Rotate Left 90°", "arrange.rotateLeft", json!({})),
+                ("Flip Horizontal", "arrange.flipHorizontal", json!({})),
+                ("Flip Vertical", "arrange.flipVertical", json!({})),
+                ("Brighter", "picture.adjust", step("brightness", light, 0.1)),
+                ("Darker", "picture.adjust", step("brightness", light, -0.1)),
+                ("More Contrast", "picture.adjust", step("contrast", contrast, 0.1)),
+                ("Less Contrast", "picture.adjust", step("contrast", contrast, -0.1)),
+                ("Save a Copy to Edit in Another Program…", "app.savePictureCopy", json!({})),
+                ("Load the Edited Picture…", "app.changePictureDialog", json!({})),
+                ("Undo All Picture Edits", "picture.reset", json!({})),
+            ],
+        );
+    });
     row.group(RibbonGroup::new("picture.layout", "Picture Styles", Icon::SmartArt.id().into()), |ui| {
         menu(
             app,
@@ -469,6 +520,25 @@ pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 ("Fill - Black", "chart.options", text("#000000")),
             ],
         );
+        const FX: &str = "chart.textEffects";
+        menu(
+            app,
+            ui,
+            "Text Effects",
+            Icon::TextEffects,
+            &[
+                ("No Shadow", FX, json!({"shadow": "none"})),
+                ("Shadow Below Right", FX, json!({"shadow": "outer"})),
+                ("Shadow Below", FX, json!({"shadow": "bottom"})),
+                ("Shadow All Around", FX, json!({"shadow": "center"})),
+                ("No Glow", FX, json!({"glow": null})),
+                ("Glow, 5 pt", FX, json!({"glow": 5})),
+                ("Glow, 8 pt", FX, json!({"glow": 8})),
+                ("Glow, 11 pt", FX, json!({"glow": 11})),
+                ("Glow, 18 pt", FX, json!({"glow": 18})),
+            ],
+        );
+        run(ui, "Format Text Effects…", Icon::TextEffects, "view.pane", json!({"pane": "textEffects"}));
     });
     row.group(RibbonGroup::new("chart.shapes", "Insert Shapes", Icon::Shapes.id().into()), |ui| {
         let opener = Button::new(tl!("Shapes"))
@@ -696,9 +766,7 @@ fn format_text(app: &mut SlideApp, ui: &mut egui::Ui) {
 fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
     match tab {
         "Home" => &[("Add-ins", Icon::More)],
-        "Insert" => &[("Cameo", Icon::Cameo), ("Object…", Icon::Object), ("Screen Recording…", Icon::ScreenRecording)],
-        "Format" => &[("Text Effects", Icon::TextEffects), ("Format Text Effects…", Icon::TextEffects)],
-        "Draw" => &[("Ink to Text", Icon::InkToText)],
+        "Insert" => &[("Cameo", Icon::Cameo), ("Screen Recording…", Icon::ScreenRecording)],
         "Slide Show" => &[
             ("Record", Icon::Record),
             ("Always Use Subtitles", Icon::Subtitles),
@@ -709,10 +777,7 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
         "Record" => {
             &[("Cameo", Icon::Cameo), ("Screen Recording", Icon::ScreenRecording), ("Export to Video", Icon::Export), ("Reset to Cameo", Icon::Cameo)]
         }
-        "Review" => &[("Show Changes", Icon::Compare)],
-        "View" => &[("Arrange All", Icon::NewWindow), ("Cascade", Icon::NewWindow)],
         "Help" => &[("Show Training", Icon::Help), ("Get PowerPoint Mobile App", Icon::Help)],
-        "Picture Format" => &[("Edit Picture", Icon::ChangePicture)],
         _ => &[],
     }
 }

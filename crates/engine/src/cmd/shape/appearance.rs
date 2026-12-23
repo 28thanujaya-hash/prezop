@@ -332,7 +332,7 @@ pub(super) fn line(s: &mut Session, p: &Value) -> Result<Value> {
     })
 }
 
-fn shadow_preset(v: &Value) -> Option<Option<Shadow>> {
+pub(crate) fn shadow_preset(v: &Value) -> Option<Option<Shadow>> {
     let black = |a: i32| ColorRef::rgb(Rgba::BLACK).with(ColorTransform::Alpha(a));
     let base = |inner: bool| Shadow {
         color: black(40000),
@@ -380,17 +380,7 @@ pub(super) fn effects(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let reset = bool_or(p, "reset", false);
     let shadow = p.get("shadow").and_then(shadow_preset);
-    let glow: Option<Option<Glow>> = p.get("glow").map(|g| match g {
-        Value::Object(o) => Some(Glow {
-            color: o.get("color").and_then(color_value).unwrap_or(ColorRef::scheme(SchemeSlot::Accent1).with(ColorTransform::Alpha(40000))),
-            radius: o.get("radius").and_then(Value::as_f64).unwrap_or(8.0).clamp(0.0, 150.0),
-        }),
-        Value::Number(n) => Some(Glow {
-            color: ColorRef::scheme(SchemeSlot::Accent1).with(ColorTransform::Alpha(40000)),
-            radius: n.as_f64().unwrap_or(8.0).clamp(0.0, 150.0),
-        }),
-        _ => None,
-    });
+    let glow = p.get("glow").map(glow_preset);
     let soft = p.get("softEdges").map(|v| v.as_f64().filter(|x| *x > 0.0).map(|x| x.min(100.0)));
     let refl = str_param(p, "reflection").map(|r| match r {
         "none" => None,
@@ -449,45 +439,10 @@ pub(super) fn effects(s: &mut Session, p: &Value) -> Result<Value> {
         }
         if let Some(v) = &shadow_props {
             let slot = if e.inner_shadow.is_some() { &mut e.inner_shadow } else { &mut e.outer_shadow };
-            let mut x = slot.take().or_else(|| shadow_preset(&json!("outer")).flatten()).ok_or_else(|| bad("shape.effects", "no shadow preset"))?;
-            if let Some(c) = v.get("color").and_then(color_value) {
-                let a = x.color.alpha();
-                x.color = with_alpha(c, a);
-            }
-            if let Some(t) = num(v, "transparency") {
-                x.color = with_alpha(x.color.clone(), 1.0 - t.clamp(0.0, 1.0));
-            }
-            if let Some(b) = num(v, "blur") {
-                x.blur = b.clamp(0.0, 100.0);
-            }
-            if let Some(d) = num(v, "dist") {
-                x.dist = d.clamp(0.0, 200.0);
-            }
-            if let Some(d) = num(v, "dir") {
-                x.dir = d.rem_euclid(360.0);
-            }
-            // PowerPoint's Size: 0–200%, both axes; a zero scale would collapse the shadow's matrix.
-            if let Some(z) = num(v, "size") {
-                let z = z.clamp(0.01, 2.0);
-                x.sx = z;
-                x.sy = z;
-            }
-            *slot = Some(x);
+            adjust_shadow(slot, v, "shape.effects")?;
         }
         if let Some(v) = &glow_props {
-            let mut g =
-                e.glow.take().unwrap_or(Glow { color: ColorRef::scheme(SchemeSlot::Accent1).with(ColorTransform::Alpha(40000)), radius: 8.0 });
-            if let Some(c) = v.get("color").and_then(color_value) {
-                let a = g.color.alpha();
-                g.color = with_alpha(c, a);
-            }
-            if let Some(t) = num(v, "transparency") {
-                g.color = with_alpha(g.color.clone(), 1.0 - t.clamp(0.0, 1.0));
-            }
-            if let Some(r) = num(v, "radius") {
-                g.radius = r.clamp(0.0, 150.0);
-            }
-            e.glow = (g.radius > 0.0).then_some(g);
+            adjust_glow(&mut e.glow, v);
         }
         if let Some(v) = &refl_props {
             let mut r = e.reflection.take().unwrap_or(Reflection {
@@ -514,6 +469,64 @@ pub(super) fn effects(s: &mut Session, p: &Value) -> Result<Value> {
         }
         Ok(())
     })
+}
+
+/// A glow as `glow` names it: points, or `{color, radius}`; anything else is no glow.
+pub(crate) fn glow_preset(v: &Value) -> Option<Glow> {
+    let accent = || ColorRef::scheme(SchemeSlot::Accent1).with(ColorTransform::Alpha(40000));
+    match v {
+        Value::Object(o) => Some(Glow {
+            color: o.get("color").and_then(color_value).unwrap_or_else(accent),
+            radius: o.get("radius").and_then(Value::as_f64).unwrap_or(8.0).clamp(0.0, 150.0),
+        }),
+        Value::Number(n) => Some(Glow { color: accent(), radius: n.as_f64().unwrap_or(8.0).clamp(0.0, 150.0) }),
+        _ => None,
+    }
+}
+
+/// Changes the shadow in `slot`, or a new one, as `v` says.
+pub(crate) fn adjust_shadow(slot: &mut Option<Shadow>, v: &Value, cmd: &str) -> Result<()> {
+    let mut x = slot.take().or_else(|| shadow_preset(&json!("outer")).flatten()).ok_or_else(|| bad(cmd, "no shadow preset"))?;
+    if let Some(c) = v.get("color").and_then(color_value) {
+        let a = x.color.alpha();
+        x.color = with_alpha(c, a);
+    }
+    if let Some(t) = num(v, "transparency") {
+        x.color = with_alpha(x.color.clone(), 1.0 - t.clamp(0.0, 1.0));
+    }
+    if let Some(b) = num(v, "blur") {
+        x.blur = b.clamp(0.0, 100.0);
+    }
+    if let Some(d) = num(v, "dist") {
+        x.dist = d.clamp(0.0, 200.0);
+    }
+    if let Some(d) = num(v, "dir") {
+        x.dir = d.rem_euclid(360.0);
+    }
+    // PowerPoint's Size: 0–200%, both axes; a zero scale would collapse the shadow's matrix.
+    if let Some(z) = num(v, "size") {
+        let z = z.clamp(0.01, 2.0);
+        x.sx = z;
+        x.sy = z;
+    }
+    *slot = Some(x);
+    Ok(())
+}
+
+/// Changes the glow in `slot`, or a new one, as `v` says.
+pub(crate) fn adjust_glow(slot: &mut Option<Glow>, v: &Value) {
+    let mut g = slot.take().unwrap_or(Glow { color: ColorRef::scheme(SchemeSlot::Accent1).with(ColorTransform::Alpha(40000)), radius: 8.0 });
+    if let Some(c) = v.get("color").and_then(color_value) {
+        let a = g.color.alpha();
+        g.color = with_alpha(c, a);
+    }
+    if let Some(t) = num(v, "transparency") {
+        g.color = with_alpha(g.color.clone(), 1.0 - t.clamp(0.0, 1.0));
+    }
+    if let Some(r) = num(v, "radius") {
+        g.radius = r.clamp(0.0, 150.0);
+    }
+    *slot = (g.radius > 0.0).then_some(g);
 }
 
 /// A finite number at `key` of an effect's properties.
