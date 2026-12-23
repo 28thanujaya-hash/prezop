@@ -10,19 +10,26 @@
 pub mod cmd;
 pub mod compare;
 pub mod connect;
+pub mod dictation;
 pub mod drawtable;
 pub mod file_access;
 pub mod fonts;
 pub mod gif_export;
 pub mod guard;
 pub mod icons;
+pub mod ink_math;
+pub mod ink_text;
 pub mod inkshape;
 pub mod io;
 pub mod keys;
 pub mod links;
 pub mod media_refs;
+pub mod model3d;
+#[cfg(any(target_os = "windows", test))]
+mod powershell;
 pub mod recovery;
 pub mod sample;
+pub mod screen_capture;
 pub mod sounds;
 pub mod spell;
 pub mod templates;
@@ -223,6 +230,8 @@ pub struct DocState {
     pub powerpoint_source_directory: Option<std::path::PathBuf>,
     pub revision: u64,
     pub saved_doc: Arc<Presentation>,
+    /// The presentation as it was opened, for Review › Show Changes.
+    pub opened_doc: Arc<Presentation>,
     pub interaction: Option<Interaction>,
     pub uid: u64,
     pub title: String,
@@ -263,6 +272,7 @@ impl DocState {
         let doc = Arc::new(doc);
         DocState {
             saved_doc: doc.clone(),
+            opened_doc: doc.clone(),
             doc,
             selection: Selection::default(),
             history: History { limit: 500, ..Default::default() },
@@ -379,6 +389,8 @@ pub struct Prefs {
     /// The unit the rulers, the Format pane and the size dialogs show (Preferences); the deck
     /// itself always stores points.
     pub units: deckcraft_geom::Unit,
+    /// Recorded macros by name (View › Macros); they stay for the next start.
+    pub macros: std::collections::BTreeMap<String, Vec<MacroStep>>,
 }
 
 impl Default for Prefs {
@@ -403,6 +415,7 @@ impl Default for Prefs {
             undo_limit: 500,
             recovery_minutes: 1.0,
             units: deckcraft_geom::Unit::Inches,
+            macros: Default::default(),
         }
     }
 }
@@ -547,6 +560,31 @@ pub struct Session {
     composition_settles: u64,
     active_generation: u64,
     text_edit_session: Option<TextEditSession>,
+    /// The last command `edit.repeat` can run again.
+    pub(crate) last_repeatable: Option<(String, Value)>,
+    /// The macro being recorded (`tools.recordMacro`).
+    pub recording: Option<Recording>,
+    /// What was copied, newest first, for the Clipboard pane.
+    pub clipboard_history: Vec<Clipboard>,
+    /// Dictate's listener.
+    pub dictation: dictation::Dictation,
+}
+
+/// One command of a macro.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MacroStep {
+    pub command: String,
+    #[serde(default)]
+    pub params: Value,
+}
+
+/// A macro while it is recorded.
+#[derive(Clone, Debug, Default)]
+pub struct Recording {
+    pub name: String,
+    pub steps: Vec<MacroStep>,
+    /// Commands left out because a macro can't hold them.
+    pub skipped: usize,
 }
 
 impl Default for Session {
@@ -583,6 +621,10 @@ impl Session {
             composition_settles: 0,
             active_generation: 0,
             text_edit_session: None,
+            last_repeatable: None,
+            recording: None,
+            clipboard_history: vec![],
+            dictation: Default::default(),
         }
     }
     /// Hand over a presentation read on another thread ([`cmd::file::read_presentation_file`]);
@@ -774,6 +816,9 @@ impl Session {
                     push_undo(st, HistoryEntry { label: "AutoCorrect".into(), doc, selection, vertex_kind });
                 }
             }
+        }
+        if outer {
+            cmd::macros::note(self, spec, params);
         }
         if spec.journal && outer {
             self.journal.push((id.to_string(), params.clone()));

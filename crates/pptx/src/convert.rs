@@ -1337,6 +1337,17 @@ fn chart_to(c: &dm_chart::Chart) -> cd_chart::Chart {
         verbatim: c.verbatim,
         kept: chart_kept_to(&c.kept),
     };
+    if c.raw.is_none() && !c.text_effects.is_empty() && !c.kind.is_chartex() {
+        // The shared chart writer has no place for text effects, so they are put into its part.
+        out.text_color.get_or_insert_with(|| color_ref_to(&dm_chart::default_text_color()));
+        let (xml, _) = cd_chart::write::chart_xml(&out);
+        if let Ok(xml) = String::from_utf8(xml) {
+            out.raw = Some(with_text_effects(&xml, &c.text_effects));
+            out.verbatim = true;
+            out.kept = cd_chart::ChartKept::default();
+        }
+        return out;
+    }
     if !c.verbatim
         && let Some(raw) = &c.raw
         && let Some(parsed) = cd_chart::read::read_chart_xml(raw.as_bytes()).or_else(|| cd_chart::chartex::read_chartex_xml(raw.as_bytes()))
@@ -1351,6 +1362,67 @@ fn chart_to(c: &dm_chart::Chart) -> cd_chart::Chart {
         }
     }
     out
+}
+
+/// `xml`, a chart part as the shared writer makes it, with `fx` on every run and on every text default.
+/// Those hold at most a fill, which `a:effectLst` follows.
+fn with_text_effects(xml: &str, fx: &dm_chart::TextEffects) -> String {
+    let effects = effects_to(&dm_style::Effects { outer_shadow: fx.shadow.clone(), glow: fx.glow.clone(), ..Default::default() });
+    let mut w = craft_xml::Writer::new();
+    craft_drawingml::write::effects(&mut w, &effects);
+    let list = String::from_utf8(w.into_bytes()).unwrap_or_default();
+    let mut out = String::with_capacity(xml.len() + 64 * list.len());
+    let mut rest = xml;
+    while let Some(at) = rest.find("<a:defRPr").into_iter().chain(rest.find("<a:rPr")).min() {
+        let (before, tag) = rest.split_at(at);
+        out.push_str(before);
+        let name = if tag.starts_with("<a:defRPr") { "a:defRPr" } else { "a:rPr" };
+        let Some(end) = tag.find('>') else {
+            rest = tag;
+            break;
+        };
+        let (open, after) = tag.split_at(end);
+        if let Some(open) = open.strip_suffix('/') {
+            out.push_str(&format!("{open}>{list}</{name}>"));
+            rest = &after[1..];
+        } else {
+            let close = format!("</{name}>");
+            let Some(inner) = after.find(&close) else {
+                rest = tag;
+                break;
+            };
+            out.push_str(open);
+            out.push_str(&after[..inner]);
+            out.push_str(&list);
+            out.push_str(&close);
+            rest = &after[inner + close.len()..];
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The effects of the chart's text: those of its title, else of the first text that has any.
+fn text_effects_in(raw: &str) -> dm_chart::TextEffects {
+    fn first(e: &craft_xml::El, depth: usize) -> Option<cd_style::Effects> {
+        if depth > 32 {
+            return None;
+        }
+        if (e.is(craft_xml::Local("defRPr")) || e.is(craft_xml::Local("rPr")))
+            && let Some(list) = e.child(craft_xml::Local("effectLst"))
+        {
+            let fx = craft_drawingml::read::effects(list);
+            if fx.outer_shadow.is_some() || fx.glow.is_some() {
+                return Some(fx);
+            }
+        }
+        e.elements().find_map(|c| first(c, depth + 1))
+    }
+    if !raw.contains("effectLst") {
+        return dm_chart::TextEffects::default();
+    }
+    let found = craft_drawingml::xmlx::parse(raw.as_bytes()).ok().and_then(|root| first(&root, 0)).map(effects_from).unwrap_or_default();
+    dm_chart::TextEffects { shadow: found.outer_shadow, glow: found.glow }
 }
 
 fn apply_series_dlbls_delete(raw: &str, series: &mut [dm_chart::Series]) {
@@ -1395,6 +1467,7 @@ fn chart_from(c: cd_chart::Chart) -> dm_chart::Chart {
         plot_fill: c.plot_fill.map(fill_from),
         chart_fill: c.chart_fill.map(fill_from),
         text_color: c.text_color.map(color_ref_from),
+        text_effects: c.raw.as_deref().map(text_effects_in).unwrap_or_default(),
         hole_size: c.hole_size,
         gap_width: c.gap_width,
         overlap: c.overlap,
@@ -1853,11 +1926,17 @@ fn shape_kind_from(k: craft_pptx::ShapeKind) -> deckcraft_model::ShapeKind {
 }
 
 fn shape_to(s: &deckcraft_model::Shape) -> craft_pptx::Shape {
+    let mut kind = shape_kind_to(&s.kind);
+    if let (craft_pptx::ShapeKind::Opaque { xml, .. }, Some(x)) = (&mut kind, &s.xfrm)
+        && let Some(placed) = crate::embed::placed(xml, x)
+    {
+        *xml = placed;
+    }
     craft_pptx::Shape {
         id: shape_id_to(s.id),
         name: s.name.clone(),
         xfrm: s.xfrm,
-        kind: shape_kind_to(&s.kind),
+        kind,
         geom: geom_to(&s.geom),
         ph: s.ph.as_ref().map(|p| craft_pptx::Placeholder {
             kind: ph_type_to(p.kind),

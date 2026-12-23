@@ -346,6 +346,9 @@ pub struct Chart {
     pub plot_fill: Option<Fill>,
     pub chart_fill: Option<Fill>,
     pub text_color: Option<ColorRef>,
+    /// Shadow and glow of all the chart's text.
+    #[serde(skip_serializing_if = "TextEffects::is_empty")]
+    pub text_effects: TextEffects,
     pub hole_size: f64,
     pub gap_width: f64,
     pub overlap: f64,
@@ -403,6 +406,29 @@ pub struct Chart {
     /// The PPTX writer clears this before comparing modelled state. Native saves keep it too.
     #[serde(skip_serializing_if = "ChartKept::is_empty")]
     pub kept: ChartKept,
+}
+
+/// PowerPoint's default chart text colour: `tx1` with `lumMod` 65000 and `lumOff` 35000, which
+/// is 595959 on a light theme and a light grey on a dark one.
+pub fn default_text_color() -> ColorRef {
+    use deckcraft_color::{ColorTransform, SchemeSlot};
+    ColorRef::scheme(SchemeSlot::Tx1).with(ColorTransform::LumMod(65000)).with(ColorTransform::LumOff(35000))
+}
+
+/// Effects of a chart's text (Format ▸ Text Effects). The kinds here are those text is drawn with.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TextEffects {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shadow: Option<crate::style::Shadow>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub glow: Option<crate::style::Glow>,
+}
+
+impl TextEffects {
+    pub fn is_empty(&self) -> bool {
+        self.shadow.is_none() && self.glow.is_none()
+    }
 }
 
 /// One legend entry's own text (`c:legendEntry/c:txPr`): what it sets wins over the legend's.
@@ -484,6 +510,7 @@ impl Default for Chart {
             plot_fill: None,
             chart_fill: None,
             text_color: None,
+            text_effects: TextEffects::default(),
             hole_size: 0.5,
             gap_width: 2.19,
             overlap: -0.27,

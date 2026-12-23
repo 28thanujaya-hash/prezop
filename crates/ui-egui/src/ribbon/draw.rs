@@ -6,9 +6,10 @@ use deckcraft_engine::ToolKind;
 use serde_json::json;
 
 /// The Tools group's toggles.
-pub(super) fn tools() -> [(Icon, &'static str, ToolKind); 2] {
+pub(super) fn tools() -> [(Icon, &'static str, ToolKind); 3] {
     [
         (Icon::LassoSelect, "Select", ToolKind::Select),
+        (Icon::LassoSelect, "Lasso Select", ToolKind::Lasso),
         (Icon::Eraser, "Eraser", ToolKind::Ink { mode: "eraser".into(), color: deckcraft_color::Rgba::BLACK, width: 2.0 }),
     ]
 }
@@ -55,6 +56,24 @@ pub(crate) fn draw(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let select = states::tool_ref(&ToolKind::Select, false);
             let _ = app.run(&select.id, select.params);
             let _ = app.run("draw.inkToShape", json!({}));
+        }
+        let text = Button::new(tl!("Ink to Text")).icon(Icon::InkToText.id()).arrangement(Arrangement::Stacked).enabled(has_ink).tooltip(
+            TooltipSpec::new(tl!("Ink to Text: turn printed letters written with the pen into typed text (not joined writing)"))
+                .disabled_text(tl!("Write something with the pen first")),
+        );
+        if text.show(ui).clicked() {
+            let select = states::tool_ref(&ToolKind::Select, false);
+            let _ = app.run(&select.id, select.params);
+            let _ = app.run("draw.inkToText", json!({}));
+        }
+        let math = Button::new(tl!("Ink to Math")).icon(Icon::InkToMath.id()).arrangement(Arrangement::Stacked).enabled(has_ink).tooltip(
+            TooltipSpec::new(tl!("Ink to Math: turn an equation written with the pen into text"))
+                .disabled_text(tl!("Write an equation with the pen first")),
+        );
+        if math.show(ui).clicked() {
+            let select = states::tool_ref(&ToolKind::Select, false);
+            let _ = app.run(&select.id, select.params);
+            let _ = app.run("draw.inkToMath", json!({}));
         }
     });
     super::missing::draw(app, row);

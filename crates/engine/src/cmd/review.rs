@@ -64,6 +64,7 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         cmd!(noundo "review.compare", "Compare", ["Review", "Compare"], None, "{path} | {name, data: base64} — compare the open deck with another file → {name, changes: [{kind, slide, number, onlyIn?, revised, details}]}; each change is described from the open deck: `onlyIn: \"deck\"` is in the deck and not in the file, `onlyIn: \"file\"` is in the file and not in the deck, `changed` is in both and differs; `slide` is 0-based, `number` the editor's slide number; review.accept takes the FILE's side, so it deletes what is only in the deck (Accept All keeps the deck's last remaining slide rather than deleting it)", has_doc, compare),
         cmd!(query "review.revisions", "Revisions", [], None, "{} → {name, changes: [{kind: inserted|deleted|changed, slide (0-based), number (editor's), onlyIn?: deck|file, revised, details}]}; `onlyIn: deck` = only in the open deck, `file` = only in the compared file; accepting takes the file's side", has_doc, revisions),
+        cmd!(query "review.showChanges", "Show Changes", ["Review", "Changes"], None, "{since?: opened|saved} → {since, changes: [{kind: added|removed|changed, slide (0-based, where to look now), number (the slide's number now; a removed slide's number then), details}]} what changed since the presentation was opened (default) or last saved", has_doc, show_changes),
         cmd!(
             "review.accept",
             "Accept Revision",
@@ -944,6 +945,31 @@ fn revisions(s: &mut Session, _: &Value) -> Result<Value> {
     revisions_json(s.doc()?)
 }
 
+/// Review › Show Changes: the open presentation against itself as it was opened or last saved.
+fn show_changes(s: &mut Session, p: &Value) -> Result<Value> {
+    use crate::compare::ChangeKind;
+    let st = s.doc()?;
+    let since = str_param(p, "since").unwrap_or("opened");
+    let before = match since {
+        "opened" => &st.opened_doc,
+        "saved" => &st.saved_doc,
+        _ => return Err(bad("review.showChanges", "`since` is opened or saved")),
+    };
+    let last = st.doc.slides.len().saturating_sub(1);
+    let changes: Vec<Value> = crate::compare::diff(before, &st.doc, false)
+        .into_iter()
+        .map(|c| {
+            let (kind, slide, number) = match c.kind {
+                ChangeKind::Inserted => ("added", c.revised.unwrap_or(c.slide), c.revised.unwrap_or(c.slide) + 1),
+                ChangeKind::Changed => ("changed", c.revised.unwrap_or(c.slide), c.revised.unwrap_or(c.slide) + 1),
+                ChangeKind::Deleted => ("removed", c.slide.min(last), c.number),
+            };
+            json!({"kind": kind, "slide": slide, "number": number, "details": c.details})
+        })
+        .collect();
+    Ok(json!({"since": since, "changes": changes}))
+}
+
 fn accept(s: &mut Session, p: &Value) -> Result<Value> {
     let cmp = s.doc()?.compare.clone().ok_or_else(|| bad("review.accept", "not comparing"))?;
     let rev = cmp.revised.clone();
@@ -1720,5 +1746,36 @@ mod accessibility_contrast_tests {
             .map(|issue| issue["shape"].as_u64().unwrap())
             .collect();
         assert_eq!(ids, [60, 61, 62, 63, 63, 64, 64, 70]);
+    }
+}
+
+#[cfg(test)]
+mod show_changes_tests {
+    use crate::Session;
+    use serde_json::{Value, json};
+
+    fn kinds(s: &mut Session, since: &str) -> Vec<(String, u64)> {
+        let v = s.execute("review.showChanges", &json!({"since": since})).unwrap();
+        let one = |c: &Value| (c["kind"].as_str().unwrap().to_string(), c["slide"].as_u64().unwrap());
+        v["changes"].as_array().unwrap().iter().map(one).collect()
+    }
+
+    #[test]
+    fn changes_are_told_since_opening_and_since_saving() {
+        let mut s = Session::with_new();
+        assert!(kinds(&mut s, "opened").is_empty());
+        s.execute("shape.insert", &json!({"preset": "rect"})).unwrap();
+        assert_eq!(kinds(&mut s, "opened"), [("changed".to_string(), 0)]);
+        let dir = std::env::temp_dir().join(format!("prezop-changes-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        s.execute("file.saveAs", &json!({"path": dir.join("a.pptx")})).unwrap();
+        assert!(kinds(&mut s, "saved").is_empty(), "nothing since saving");
+        s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+        assert_eq!(kinds(&mut s, "saved"), [("added".to_string(), 1)]);
+        assert_eq!(kinds(&mut s, "opened").len(), 2, "the shape and the slide");
+        let doc = s.doc().unwrap().doc.clone();
+        s.execute("review.showChanges", &json!({})).unwrap();
+        assert!(std::sync::Arc::ptr_eq(&doc, &s.doc().unwrap().doc), "looking changes nothing");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

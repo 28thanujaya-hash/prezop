@@ -313,6 +313,24 @@ fn change_picture_replaces_the_selected_picture() {
     }
 }
 
+/// Insert › Object… keeps a file, and Save Embedded File… writes the same bytes back.
+#[test]
+fn an_object_is_picked_and_its_file_saved_again() {
+    let bytes = b"kept inside the slides".to_vec();
+    let files = Arc::new(
+        ScriptedFiles::answering([Picked::Paths(vec!["notes.txt".into()]), Picked::Saved { path: "copy.txt".into(), file_type: None }])
+            .with_file("notes.txt", bytes.clone()),
+    );
+    let mut h = files_harness(Session::with_new(), files.clone());
+    h.state_mut().run("app.insertObjectDialog", json!({})).unwrap();
+    h.run_steps(3);
+    let holds = |s: &deckcraft_model::Shape| matches!(s.kind, deckcraft_model::ShapeKind::Opaque { .. });
+    assert!(h.state().session.active().unwrap().selected_shapes().iter().any(|s| holds(s)));
+    h.state_mut().run("app.saveObjectFile", json!({})).unwrap();
+    h.run_steps(3);
+    assert_eq!(craft::host::Files::read(&*files, std::path::Path::new("copy.txt")).unwrap(), bytes);
+}
+
 /// The title bar's Home button shows on while Home (the File view) is open over a presentation, and off once it is
 /// left.
 #[test]

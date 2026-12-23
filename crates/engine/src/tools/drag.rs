@@ -156,6 +156,13 @@ impl Session {
             Drag::Marquee { start, .. } => {
                 self.tool.marquee = Some(Rect::from_points(start, p));
             }
+            Drag::Lasso { mut points, add } => {
+                if points.len() < MAX_GESTURE_POINTS && points.last().is_none_or(|l| (*l - p).hypot() >= 1.0) {
+                    points.push(p);
+                    self.tool.path_preview.push(p);
+                }
+                self.tool.drag = Some(Drag::Lasso { points, add });
+            }
             Drag::Create { start } => self.drag_create(start, p, mods, tol),
             Drag::TextSelect { shape, press, .. } => return self.drag_text_select(shape, press, p),
             Drag::TableBorder { id, column, index, start, size, frame, moved } => {

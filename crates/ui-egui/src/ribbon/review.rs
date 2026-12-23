@@ -52,6 +52,14 @@ pub(crate) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let _ = commands::fire(ui.ctx(), CommandRef::with_params("view.pane", json!({"pane": null})), commands::FireSource::Pointer);
         }
     });
+    row.group(RibbonGroup::new("review.changes", "Changes", Icon::Compare.id().into()), |ui| {
+        Button::command(CommandRef::with_params("view.pane", json!({"pane": "changes"})))
+            .icon(Icon::Compare.id())
+            .label(tl!("Show Changes"))
+            .arrangement(Arrangement::Stacked)
+            .tooltip(TooltipSpec::new(tl!("Show Changes: what changed since this presentation was opened or saved")))
+            .show(ui);
+    });
     row.group(RibbonGroup::new("review.comments", "Comments", Icon::ShowComments.id().into()), |ui| {
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "comment"})))
             .icon(Icon::NewComment.id())

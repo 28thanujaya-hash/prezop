@@ -3,7 +3,7 @@
 //! the column chart of their bins).
 
 use deckcraft_color::Rgba;
-use deckcraft_model::chart::{BoxStats, Chart, ChartType, TreeNode};
+use deckcraft_model::chart::{BoxStats, Chart, ChartType, TextEffects, TreeNode};
 use deckcraft_model::resolve::Ctx;
 use deckcraft_model::text::{Align, Anchor};
 use kurbo::{Affine, BezPath, Point, Rect, Shape as _};
@@ -68,7 +68,7 @@ fn funnel(
                 m,
                 name,
                 Rect::new(area.x0, y, plot.x0 - base * 0.4, y + band),
-                crate::chart::LabelStyle { size: base, align: Align::Right, anchor: Anchor::Middle, col: text_col, bold: false },
+                crate::chart::LabelStyle { size: base, align: Align::Right, anchor: Anchor::Middle, col: text_col, bold: false, fx: &c.text_effects },
             );
         }
         label(
@@ -77,7 +77,7 @@ fn funnel(
             m,
             &value_label(*v),
             Rect::new(cx - 60.0, y, cx + 60.0, y + band),
-            crate::chart::LabelStyle { size: base, align: Align::Center, anchor: Anchor::Middle, col: Rgba::WHITE, bold: false },
+            crate::chart::LabelStyle { size: base, align: Align::Center, anchor: Anchor::Middle, col: Rgba::WHITE, bold: false, fx: &c.text_effects },
         );
     }
 }
@@ -144,6 +144,7 @@ fn region_tiles(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area:
                         anchor: Anchor::Middle,
                         col: if dark { Rgba::WHITE } else { text_col },
                         bold: false,
+                        fx: &c.text_effects,
                     },
                 );
             }
@@ -169,7 +170,7 @@ fn region_tiles(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area:
             m,
             &c.data_label(s, min),
             ly,
-            crate::chart::LabelStyle { size: base, align: Align::Right, anchor: Anchor::Middle, col: text_col, bold: false },
+            crate::chart::LabelStyle { size: base, align: Align::Right, anchor: Anchor::Middle, col: text_col, bold: false, fx: &c.text_effects },
         );
         let ry = Rect::new(bar.x1 + base * 0.4, bar.y0 - base * 0.2, bar.x1 + base * 8.0, bar.y1 + base * 0.2);
         label(
@@ -178,7 +179,7 @@ fn region_tiles(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area:
             m,
             &c.data_label(s, max),
             ry,
-            crate::chart::LabelStyle { size: base, align: Align::Left, anchor: Anchor::Middle, col: text_col, bold: false },
+            crate::chart::LabelStyle { size: base, align: Align::Left, anchor: Anchor::Middle, col: text_col, bold: false, fx: &c.text_effects },
         );
     }
     let note = Rect::new(area.x0, area.y1 - note_h, area.x1, area.y1);
@@ -194,6 +195,7 @@ fn region_tiles(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area:
             anchor: Anchor::Middle,
             col: mix(text_col, Rgba::WHITE, 0.4),
             bold: false,
+            fx: &c.text_effects,
         },
     );
 }
@@ -297,7 +299,7 @@ fn treemap(
                 m,
                 &text,
                 inner,
-                crate::chart::LabelStyle { size: base, align: Align::Left, anchor: Anchor::Top, col: Rgba::WHITE, bold: false },
+                crate::chart::LabelStyle { size: base, align: Align::Left, anchor: Anchor::Top, col: Rgba::WHITE, bold: false, fx: &c.text_effects },
             );
         }
     }
@@ -339,7 +341,14 @@ fn sunburst(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area: Rec
                 m,
                 name,
                 Rect::new(lp.x - 50.0, lp.y - base, lp.x + 50.0, lp.y + base),
-                crate::chart::LabelStyle { size: base, align: Align::Center, anchor: Anchor::Middle, col: Rgba::WHITE, bold: false },
+                crate::chart::LabelStyle {
+                    size: base,
+                    align: Align::Center,
+                    anchor: Anchor::Middle,
+                    col: Rgba::WHITE,
+                    bold: false,
+                    fx: &c.text_effects,
+                },
             );
         }
         a0 = a1;
@@ -363,6 +372,7 @@ fn tree_treemap(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area:
     fn place(
         ctx: &mut RenderContext,
         rctx: &Ctx,
+        fx: &TextEffects,
         m: Affine,
         nodes: &[TreeNode],
         r: Rect,
@@ -396,7 +406,7 @@ fn tree_treemap(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area:
                         m,
                         &text,
                         inner,
-                        crate::chart::LabelStyle { size: base * 0.9, align: Align::Left, anchor: Anchor::Top, col: Rgba::WHITE, bold: false },
+                        crate::chart::LabelStyle { size: base * 0.9, align: Align::Left, anchor: Anchor::Top, col: Rgba::WHITE, bold: false, fx },
                     );
                 }
                 continue;
@@ -414,19 +424,19 @@ fn tree_treemap(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area:
                     m,
                     &n.name,
                     head,
-                    crate::chart::LabelStyle { size: base, align: Align::Left, anchor: Anchor::Middle, col: Rgba::WHITE, bold: true },
+                    crate::chart::LabelStyle { size: base, align: Align::Left, anchor: Anchor::Middle, col: Rgba::WHITE, bold: true, fx },
                 );
             }
             let inner = Rect::new(t.x0 + 1.0, t.y0 + banner, t.x1 - 1.0, t.y1 - 1.0);
             let k = lighten(fill, 0.12 * (depth + 1) as f64);
-            place(ctx, rctx, m, &n.children, inner, base, &|_| k, value_label, depth + 1);
+            place(ctx, rctx, fx, m, &n.children, inner, base, &|_| k, value_label, depth + 1);
             ctx.set_transform(m);
             ctx.set_paint(color(Rgba::WHITE, 1.0));
             ctx.set_stroke(kurbo::Stroke::new(2.0));
             ctx.stroke_path(&t.to_path(0.1));
         }
     }
-    place(ctx, rctx, m, &tree, area, base, &|i| series_color(rctx, c, i), value_label, 0);
+    place(ctx, rctx, &c.text_effects, m, &tree, area, base, &|i| series_color(rctx, c, i), value_label, 0);
 }
 
 /// A multi-level sunburst: the top level as the inner ring, each deeper level in the next ring
@@ -449,6 +459,7 @@ fn tree_sunburst(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area
     fn ring_of(
         ctx: &mut RenderContext,
         rctx: &Ctx,
+        fx: &TextEffects,
         m: Affine,
         nodes: &[TreeNode],
         a0: f64,
@@ -497,17 +508,17 @@ fn tree_sunburst(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area
                     m,
                     &n.name,
                     Rect::new(lp.x - half, lp.y - base, lp.x + half, lp.y + base),
-                    crate::chart::LabelStyle { size: base * 0.9, align: Align::Center, anchor: Anchor::Middle, col: Rgba::WHITE, bold: false },
+                    crate::chart::LabelStyle { size: base * 0.9, align: Align::Center, anchor: Anchor::Middle, col: Rgba::WHITE, bold: false, fx },
                 );
             }
             if !n.children.is_empty() {
                 let k = lighten(fill, 0.15);
-                ring_of(ctx, rctx, m, &n.children, a, sweep, d + 1, (cen, hole, ring, total), base, &|_| k);
+                ring_of(ctx, rctx, fx, m, &n.children, a, sweep, d + 1, (cen, hole, ring, total), base, &|_| k);
             }
             a = a1;
         }
     }
-    ring_of(ctx, rctx, m, &tree, -std::f64::consts::FRAC_PI_2, std::f64::consts::TAU, 0, (cen, hole, ring, total), base, &|i| {
+    ring_of(ctx, rctx, &c.text_effects, m, &tree, -std::f64::consts::FRAC_PI_2, std::f64::consts::TAU, 0, (cen, hole, ring, total), base, &|i| {
         series_color(rctx, c, i)
     });
 }

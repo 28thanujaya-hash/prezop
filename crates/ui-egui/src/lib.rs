@@ -23,6 +23,7 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
 /// Agents in the open window through the ArtCraft Launcher's switch (desktop).
 #[cfg(not(target_arch = "wasm32"))]
 pub mod agents;
+mod arrange_windows;
 pub mod backstage;
 pub mod canvas;
 pub mod confined_files;
@@ -221,6 +222,9 @@ pub struct SlideApp {
     pub ui: UiState,
     /// Spelling marks checked through the installed host's job service.
     pub squiggles: squiggles::Squiggles,
+    pub(crate) screenshot: Option<app::listening::Screenshot>,
+    /// Dictate has said that it listens.
+    pub(crate) dictate_ready: bool,
     /// The word looked up in the Thesaurus pane.
     pub thesaurus_query: String,
     /// Hide only the community link in the About dialog and File page for embedded Web startup.
@@ -260,6 +264,8 @@ pub struct SlideApp {
     pub(crate) align_to: Option<(Vec<deckcraft_model::ShapeId>, bool)>,
     /// The second document window, while open.
     pub doc_window: Option<doc_window::DocWindow>,
+    /// Arrange All or Cascade, waiting for the windows to be open, and the frames left to wait.
+    pub(crate) arrange_windows: Option<(arrange_windows::Arrange, u32)>,
     /// Slide Sorter's folded sections and inline editing state.
     pub sorter: sorter::State,
     recent_checked: HashMap<String, bool>,

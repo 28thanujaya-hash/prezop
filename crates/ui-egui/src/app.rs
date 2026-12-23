@@ -23,6 +23,7 @@ pub(crate) mod files;
 mod frame;
 mod input;
 mod keys;
+pub(crate) mod listening;
 mod playback;
 
 pub(crate) use commands::GRID_SPACING_RANGE;
@@ -183,6 +184,8 @@ impl SlideApp {
             services: Services::default(),
             ui: saved.ui,
             squiggles,
+            screenshot: None,
+            dictate_ready: false,
             thesaurus_query: String::new(),
             hide_about_community_link: false,
             show: None,
@@ -207,6 +210,7 @@ impl SlideApp {
             selpane: Default::default(),
             align_to: None,
             doc_window: None,
+            arrange_windows: None,
             sorter: Default::default(),
             recent_checked: HashMap::new(),
             pending_files: Vec::new(),
@@ -433,6 +437,7 @@ impl SlideApp {
             updates_ui::tick(self, ctx);
             self.take_file_answers();
         }
+        self.poll_helpers(ctx);
         // AutoRecover writes the app's own folder, also while an agent's input is handled.
         deckcraft_engine::file_access::unconfined(|| self.autosave_if_due(ctx));
         self.tick_media_clock();
@@ -529,6 +534,7 @@ impl SlideApp {
         self.opening_ui(ui);
         // PLAN: assumed doc_window::show(&mut SlideApp, &mut Ui) (shell-w3)
         doc_window::show(self, ui);
+        crate::arrange_windows::show(self, ui.ctx());
         toast::note_missing_fonts(self);
         if self.palette_open {
             let entries = menus::palette_entries(&self.session);

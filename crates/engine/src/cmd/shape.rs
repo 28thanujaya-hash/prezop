@@ -14,7 +14,7 @@ use super::{
 };
 use crate::{Result, Session};
 
-mod appearance;
+pub(crate) mod appearance;
 mod freeform;
 mod picture;
 mod size;

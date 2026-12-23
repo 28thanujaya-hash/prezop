@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use deckcraft_color::{ColorTransform, Rgba, SchemeSlot};
 use deckcraft_model::Shape;
-use deckcraft_model::chart::{Chart, ChartType, TrendlineType, axis_scale};
+use deckcraft_model::chart::{Chart, ChartType, TextEffects, TrendlineType, axis_scale};
 use deckcraft_model::resolve::Ctx;
 use deckcraft_model::style::{ColorRef, Fill};
 use deckcraft_model::text::{Align, Anchor, Bullet, TextBody};
@@ -16,7 +16,7 @@ use crate::color;
 const SLOTS: [SchemeSlot; 6] =
     [SchemeSlot::Accent1, SchemeSlot::Accent2, SchemeSlot::Accent3, SchemeSlot::Accent4, SchemeSlot::Accent5, SchemeSlot::Accent6];
 
-fn title_layout(rctx: &Ctx, title: &str, size: f64, col: Rgba, rect: Rect) -> deckcraft_text::TextLayout {
+fn title_layout(rctx: &Ctx, title: &str, size: f64, col: Rgba, fx: &TextEffects, rect: Rect) -> deckcraft_text::TextLayout {
     let mut body = TextBody::from_text(title);
     body.body.inset_l = Some(0.0);
     body.body.inset_r = Some(0.0);
@@ -32,6 +32,8 @@ fn title_layout(rctx: &Ctx, title: &str, size: f64, col: Rgba, rect: Rect) -> de
         for run in &mut p.runs {
             run.props.size.get_or_insert(size);
             run.props.bold.get_or_insert(false);
+            run.props.shadow.clone_from(&fx.shadow);
+            run.props.glow.clone_from(&fx.glow);
             run.props.fill = Some(Fill::solid(ColorRef::rgb(col)));
         }
     }
@@ -196,16 +198,17 @@ fn split_label(name: &str) -> String {
     }
 }
 
-pub(crate) struct LabelStyle {
+pub(crate) struct LabelStyle<'a> {
     pub(crate) size: f64,
     pub(crate) align: Align,
     pub(crate) anchor: Anchor,
     pub(crate) col: Rgba,
     pub(crate) bold: bool,
+    pub(crate) fx: &'a TextEffects,
 }
 
-pub(crate) fn label(ctx: &mut RenderContext, rctx: &Ctx, m: Affine, text: &str, r: Rect, style: LabelStyle) {
-    let LabelStyle { size, align, anchor, col, bold } = style;
+pub(crate) fn label(ctx: &mut RenderContext, rctx: &Ctx, m: Affine, text: &str, r: Rect, style: LabelStyle<'_>) {
+    let LabelStyle { size, align, anchor, col, bold, fx } = style;
     let mut body = TextBody::from_text(text);
     body.body.inset_l = Some(0.0);
     body.body.inset_r = Some(0.0);
@@ -221,6 +224,8 @@ pub(crate) fn label(ctx: &mut RenderContext, rctx: &Ctx, m: Affine, text: &str, 
         for run in &mut p.runs {
             run.props.size = Some(size);
             run.props.bold = Some(bold);
+            run.props.shadow.clone_from(&fx.shadow);
+            run.props.glow.clone_from(&fx.glow);
             run.props.fill = Some(Fill::solid(ColorRef::rgb(col)));
         }
     }
@@ -335,12 +340,7 @@ struct ChartFrame<'a> {
     boxes: Option<&'a crate::chartex::Boxes>,
 }
 
-/// PowerPoint's default chart text colour: `tx1` with `lumMod` 65000 and `lumOff` 35000, which
-/// is 595959 on a light theme and a light grey on a dark one.
-pub fn default_text_color() -> ColorRef {
-    use deckcraft_color::ColorTransform;
-    ColorRef::scheme(SchemeSlot::Tx1).with(ColorTransform::LumMod(65000)).with(ColorTransform::LumOff(35000))
-}
+pub use deckcraft_model::chart::default_text_color;
 
 /// How many major units the value axis has room for (see `draw_inner`): `axis_len` long, its
 /// labels `base` points high, running across the plot when `horiz`.
@@ -402,7 +402,7 @@ fn draw_inner(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, frame: ChartFrame<
     let mut area = Rect::new(w * 0.04, h * 0.04, w * 0.96, h * 0.96);
     if let Some(t) = &c.title {
         let title_rect = Rect::new(0.0, area.y0, w, h);
-        let layout = title_layout(rctx, t, title_size, text_col, title_rect);
+        let layout = title_layout(rctx, t, title_size, text_col, &c.text_effects, title_rect);
         let advance = title_advance(area, layout.content_height, title_size, base);
         let title_clip = Rect::new(0.0, area.y0, w, area.y0 + advance);
         ctx.set_transform(m);
@@ -684,7 +684,7 @@ fn draw_legend(ctx: &mut RenderContext, draw: &LegendDraw<'_, '_>, mut area: Rec
             m,
             name,
             Rect::new(x + sz, y, x + sz + tw, y + sz * 1.3),
-            LabelStyle { size: sz, align: Align::Left, anchor: Anchor::Middle, col, bold },
+            LabelStyle { size: sz, align: Align::Left, anchor: Anchor::Middle, col, bold, fx: &c.text_effects },
         );
         if vertical {
             y += sz * 1.5;
@@ -812,7 +812,7 @@ fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
                 m,
                 &text,
                 Rect::new(pos - 30.0, plot.y1 + 2.0, pos + 30.0, plot.y1 + base * 1.5),
-                LabelStyle { size: base, align: Align::Center, anchor: Anchor::Top, col: text_col, bold: false },
+                LabelStyle { size: base, align: Align::Center, anchor: Anchor::Top, col: text_col, bold: false, fx: &c.text_effects },
             );
         } else {
             g.move_to((plot.x0, pos));
@@ -823,7 +823,7 @@ fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
                 m,
                 &text,
                 Rect::new(area.x0, pos - base, plot.x0 - base * 0.4, pos + base),
-                LabelStyle { size: base, align: Align::Right, anchor: Anchor::Middle, col: text_col, bold: false },
+                LabelStyle { size: base, align: Align::Right, anchor: Anchor::Middle, col: text_col, bold: false, fx: &c.text_effects },
             );
         }
         if c.gridlines {
@@ -843,7 +843,7 @@ fn draw_gridlines(ctx: &mut RenderContext, draw: &GridlineDrawing<'_, '_>) {
                 m,
                 &c.axis_label(true, v),
                 Rect::new(plot.x1 + base * 0.4, pos - base, area.x1, pos + base),
-                LabelStyle { size: base, align: Align::Left, anchor: Anchor::Middle, col: text_col, bold: false },
+                LabelStyle { size: base, align: Align::Left, anchor: Anchor::Middle, col: text_col, bold: false, fx: &c.text_effects },
             );
         }
     }
@@ -885,7 +885,7 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
                 m,
                 &fmt_num(v),
                 Rect::new(pos - 30.0, plot.y1 + 3.0, pos + 30.0, plot.y1 + base * 1.6),
-                LabelStyle { size: base, align: Align::Center, anchor: Anchor::Top, col: text_col, bold: false },
+                LabelStyle { size: base, align: Align::Center, anchor: Anchor::Top, col: text_col, bold: false, fx: &c.text_effects },
             );
         }
     }
@@ -900,7 +900,7 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
                 m,
                 name,
                 Rect::new(area.x0, mid - base, plot.x0 - base * 0.4, mid + base),
-                LabelStyle { size: base, align: Align::Right, anchor: Anchor::Middle, col: text_col, bold: false },
+                LabelStyle { size: base, align: Align::Right, anchor: Anchor::Middle, col: text_col, bold: false, fx: &c.text_effects },
             );
         } else {
             let text = if wraps { split_label(name) } else { name.clone() };
@@ -910,7 +910,7 @@ fn draw_category_labels(ctx: &mut RenderContext, draw: &CategoryLabelDrawing<'_,
                 m,
                 &text,
                 Rect::new(mid - band / 2.0, plot.y1 + 3.0, mid + band / 2.0, plot.y1 + base * if wraps { 2.8 } else { 1.6 }),
-                LabelStyle { size: base, align: Align::Center, anchor: Anchor::Top, col: text_col, bold: false },
+                LabelStyle { size: base, align: Align::Center, anchor: Anchor::Top, col: text_col, bold: false, fx: &c.text_effects },
             );
         }
     }
@@ -937,7 +937,14 @@ fn draw_axis_titles(ctx: &mut RenderContext, rctx: &Ctx, draw: &AxisTitleDrawing
     let band_h = base * 1.6;
     if let Some(t) = bottom_title.filter(|t| !t.is_empty()) {
         let r = Rect::new(area.x0, area.y1 - band_h, area.x1, area.y1);
-        label(ctx, rctx, m, t, r, LabelStyle { size: base, align: Align::Center, anchor: Anchor::Bottom, col: text_col, bold: true });
+        label(
+            ctx,
+            rctx,
+            m,
+            t,
+            r,
+            LabelStyle { size: base, align: Align::Center, anchor: Anchor::Bottom, col: text_col, bold: true, fx: &c.text_effects },
+        );
         area.y1 -= band_h + base * 0.3;
     }
     if let Some(t) = left_title.filter(|t| !t.is_empty()) {
@@ -950,7 +957,7 @@ fn draw_axis_titles(ctx: &mut RenderContext, rctx: &Ctx, draw: &AxisTitleDrawing
             turned,
             t,
             Rect::new(-half, -band_h / 2.0, half, band_h / 2.0),
-            LabelStyle { size: base, align: Align::Center, anchor: Anchor::Middle, col: text_col, bold: true },
+            LabelStyle { size: base, align: Align::Center, anchor: Anchor::Middle, col: text_col, bold: true, fx: &c.text_effects },
         );
         area.x0 += band_h + base * 0.3;
     }
@@ -1086,7 +1093,14 @@ fn draw_lines(ctx: &mut RenderContext, draw: &mut LineDrawing<'_, '_>) {
                     m,
                     &c.data_label(s, *v),
                     Rect::new(q.x - 40.0, q.y - gap - base * 1.4, q.x + 40.0, q.y - gap),
-                    LabelStyle { size: base * 0.9, align: Align::Center, anchor: Anchor::Bottom, col: draw.text_color, bold: false },
+                    LabelStyle {
+                        size: base * 0.9,
+                        align: Align::Center,
+                        anchor: Anchor::Bottom,
+                        col: draw.text_color,
+                        bold: false,
+                        fx: &c.text_effects,
+                    },
                 );
             }
         }
@@ -1225,6 +1239,7 @@ fn draw_bars(ctx: &mut RenderContext, draw: &BarDrawing<'_, '_>) -> Vec<(f64, f6
                             anchor: if horiz { Anchor::Middle } else { Anchor::Bottom },
                             col: text_col,
                             bold: false,
+                            fx: &c.text_effects,
                         },
                     );
                 }
@@ -1300,6 +1315,7 @@ fn draw_pie(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, area: Rec
                     // On the slices themselves: white, unless the chart's text was given a colour.
                     col: if c.text_color.is_some() { text_col } else { Rgba::WHITE },
                     bold: false,
+                    fx: &c.text_effects,
                 },
             );
         }
@@ -1557,7 +1573,14 @@ fn draw_trendlines(ctx: &mut RenderContext, rctx: &Ctx, c: &Chart, m: Affine, la
                 m,
                 &caption,
                 Rect::new(x, y, x + box_w, y + box_h),
-                LabelStyle { size: (base * 0.9).clamp(8.0, 13.0), align: Align::Left, anchor: Anchor::Top, col: text_col, bold: false },
+                LabelStyle {
+                    size: (base * 0.9).clamp(8.0, 13.0),
+                    align: Align::Left,
+                    anchor: Anchor::Top,
+                    col: text_col,
+                    bold: false,
+                    fx: &c.text_effects,
+                },
             );
             label_n += 1;
         }
@@ -1590,12 +1613,20 @@ mod tests {
     fn chart_titles_wrap_and_report_their_actual_height() {
         let p = deckcraft_model::Presentation::default();
         let rctx = Ctx::for_slide(&p, &p.slides[0]).expect("slide context");
-        let two = title_layout(&rctx, "A chart title wrapping onto two lines", 18.0, Rgba::BLACK, Rect::new(0.0, 0.0, 260.0, 280.0));
+        let two = title_layout(
+            &rctx,
+            "A chart title wrapping onto two lines",
+            18.0,
+            Rgba::BLACK,
+            &TextEffects::default(),
+            Rect::new(0.0, 0.0, 260.0, 280.0),
+        );
         let three = title_layout(
             &rctx,
             "A much longer chart title that should wrap into three lines at this width",
             18.0,
             Rgba::BLACK,
+            &TextEffects::default(),
             Rect::new(0.0, 0.0, 260.0, 280.0),
         );
         assert!(two.lines.len() >= 2);
@@ -1613,6 +1644,7 @@ mod tests {
             "A very long chart title that needs more height than the tiny chart provides",
             18.0,
             Rgba::BLACK,
+            &TextEffects::default(),
             Rect::new(0.0, area.y0, area.x1, 100.0),
         );
         let base = 13.0;

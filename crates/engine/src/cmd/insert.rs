@@ -17,6 +17,7 @@ use crate::{EngineError, Result, Session};
 mod album;
 mod chart;
 mod links;
+pub mod object;
 mod picture;
 mod text_fields;
 
@@ -26,7 +27,7 @@ pub use album::{
 };
 use album::{photo_album, photo_album_edit};
 pub use chart::chart_type;
-use chart::{chart, chart_axis_title, chart_data, chart_options, chart_series, chart_type_cmd};
+use chart::{chart, chart_axis_title, chart_data, chart_options, chart_series, chart_text_effects, chart_type_cmd};
 use links::{action_button, hyperlink, shape_action};
 pub use picture::content_type;
 pub(crate) use picture::media_bytes;
@@ -55,6 +56,33 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         cmd!(query "insert.icons", "Icon Gallery", [], None, "{} → [{name, label, category}]", always, list_icons),
         cmd!(query "shape.presets", "Shape Gallery", [], None, "{} → [{name, label, category}]", always, presets),
+        cmd!(
+            "insert.model3d",
+            "3D Models",
+            ["Insert", "Illustrations"],
+            None,
+            "{path? | data: base64, name: file name ending in .stl|.obj|.glb, view?: isometric|front|back|left|right|top, color?: #RRGGBB, rect?: [x,y,w,h]} → {id} a picture of the model seen from there",
+            has_slide,
+            picture::model_3d
+        ),
+        cmd!(
+            "insert.object",
+            "Object",
+            ["Insert", "Text"],
+            None,
+            "{path? | data: base64, name: file name, rect?: [x,y,w,h]} → {id, name} the file is kept inside the presentation (at most 100 MB) and shown as an icon",
+            has_slide,
+            object::insert_object
+        ),
+        cmd!(
+            query "object.file",
+            "Save Embedded File…",
+            [],
+            None,
+            "{id?, path?: where to write it} → {name, data: base64} or {name, path, bytes}: the file kept in the object",
+            has_doc,
+            object::object_file
+        ),
         cmd!("insert.textBox", "Text Box", ["Insert", "Text"], None, "{rect?: [x,y,w,h], text?: string}", has_slide, text_box),
         cmd!(
             "insert.picture",
@@ -143,6 +171,15 @@ pub fn specs() -> Vec<CommandSpec> {
             "{title?: string|null, legend?: b|t|l|r|null, dataLabels?: bool, gridlines?: bool, axisMin?: n|null, axisMax?: n|null (the value axis' bounds; null: automatic), palette?, binCount?: n|null, binSize?: n|null, subtotals?: [point index], quartiles?: exclusive|inclusive, upDownBars?: bool, textColor?: #RRGGBB|accent1..6|tx1…|null (title, axes, legend and labels; null for PowerPoint's default: the theme's text colour at 65 % plus 35 %, 595959 on a light theme), gapWidth?: 0-500 (whole percent of a bar's width between the bars of neighbouring categories), id?}",
             has_selection,
             chart_options
+        ),
+        cmd!(
+            "chart.textEffects",
+            "Chart Text Effects",
+            ["Format", "WordArt Styles"],
+            None,
+            "{shadow?: none|outer|bottom|center|{color, blur, dist, dir}, glow?: null|pt|{color, radius}, shadowProps?: {color?, transparency?: 0..1, blur?: pt, dist?: pt, dir?: deg}, glowProps?: {color?, transparency?, radius?: pt}, reset?: bool, id?} (at least one key) of the chart's title, axes, legend and labels",
+            has_selection,
+            chart_text_effects
         ),
         cmd!(
             "chart.series",

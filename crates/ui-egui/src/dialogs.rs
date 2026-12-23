@@ -1,8 +1,8 @@
 //! Dialog requests, hosted forms and typed dialog lifecycles for the main window.
 
 use craft::automation::{dialogs as automation, protocol::Params};
-use craft::ui::dialog::{DialogHost, DialogId, DialogResult, StackDialog, UnsavedChangesDialog};
-use craft::ui::patterns::form_dialogs::{HostedAbout, HostedListManager, HostedParamDialog, ParamResult};
+use craft::ui::dialog::{DialogHost, DialogId, DialogResult, StackDialog, UnsavedChangesDialog, dialog_id};
+use craft::ui::patterns::form_dialogs::{HostedAbout, HostedParamDialog, ParamResult};
 use craft::ui::runtime::env::{Label, WindowKey};
 use craft::ui::shell::WindowDialogs;
 use egui::Context;
@@ -30,6 +30,7 @@ mod header_footer;
 mod hyperlink;
 mod insert_forms;
 mod language;
+pub(crate) mod macros;
 mod paragraph;
 mod photo_album;
 /// Preferences drafts and their nested AutoCorrect transaction.
@@ -188,7 +189,8 @@ fn matching_dialog(host: &DialogHost, key: &str) -> Option<DialogId> {
         "paragraph" => typed_id::<craft::text::ui::character::ParagraphDialog>(host),
         "tabs" => typed_id::<craft::text::ui::tabs_dialog::TabStopsDialog>(host),
         "hyperlink" => typed_id::<craft::text::ui::hyperlink::HyperlinkDialog>(host),
-        "customShow" => typed_id::<HostedListManager>(host),
+        // Both are the named-list dialog, so its type does not tell them apart.
+        "customShow" | macros::KEY => host.open_dialogs().into_iter().map(|open| open.id).find(|id| *id == dialog_id(key)),
         "spelling" => typed_id::<craft::text::ui::spelling::CheckSpellingDialog>(host),
         "find" => typed_id::<craft::text::ui::find::FindReplaceDialog>(host),
         "quit" | "close" => typed_id::<UnsavedChangesDialog>(host),
@@ -229,6 +231,7 @@ pub(crate) fn open_now(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost,
         "tabs" => tabs::open(app, ctx, host, params),
         "hyperlink" => hyperlink::open(app, ctx, host, params),
         "customShow" => custom_shows::open(app, ctx, host, params),
+        macros::KEY => macros::open(app, ctx, host, params),
         "spelling" => spelling::open(app, ctx, host, params),
         "accessibility" => accessibility::open(app, ctx, host, params),
         "find" => find::open(app, ctx, host, params),
@@ -283,6 +286,7 @@ fn settle(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost, spelled: &mu
     tabs::pump(app, ctx, host);
     hyperlink::pump(app, ctx, host);
     custom_shows::pump(app, ctx, host);
+    macros::pump(app, ctx, host);
     // PLAN: assumed spelling::pump(&mut SlideApp, &Context, &mut DialogHost) -> bool, true when an action was consumed (dialogs-w15)
     *spelled |= spelling::pump(app, ctx, host);
     accessibility::pump(app, ctx, host);
@@ -393,7 +397,7 @@ fn current_fields(host: &DialogHost, id: DialogId) -> Value {
 
 /// The dialog key `id` opened under: the typed dialogs' own, or the key a form carries.
 fn dialog_key(host: &DialogHost, id: DialogId) -> Option<String> {
-    ["paragraph", "tabs", "hyperlink", "customShow", "spelling", "find", "quit", "about"]
+    ["paragraph", "tabs", "hyperlink", "customShow", macros::KEY, "spelling", "find", "quit", "about"]
         .into_iter()
         .find(|key| matching_dialog(host, key) == Some(id))
         .map(str::to_owned)

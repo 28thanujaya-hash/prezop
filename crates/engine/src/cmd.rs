@@ -11,8 +11,10 @@ pub mod file;
 pub mod find;
 pub mod format;
 pub mod ideas;
+pub(crate) mod ink;
 pub mod insert;
 pub mod inspect;
+pub(crate) mod macros;
 pub mod media;
 pub mod merge;
 pub mod picture_style;
@@ -190,6 +192,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(artistic::specs());
         v.extend(zoom::specs());
         v.extend(compress::specs());
+        v.extend(ink::specs());
+        v.extend(macros::specs());
+        v.extend(macros::dictate_specs());
         v
     })
 }

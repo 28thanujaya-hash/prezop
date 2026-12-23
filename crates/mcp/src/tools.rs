@@ -274,7 +274,7 @@ pub fn tool_definitions() -> Vec<Value> {
         tool(
             "select_tool",
             "Select tool",
-            "Pick the pointer tool: select, textBox, shape (with preset), pen, highlighter, eraser — or a preset name.",
+            "Pick the pointer tool: select, lasso, textBox, shape (with preset), pen, highlighter, eraser — or a preset name.",
             obj(json!({"tool": string("Tool name"), "preset": string("Shape preset for the shape tool")}), &["tool"]),
             false,
         ),
