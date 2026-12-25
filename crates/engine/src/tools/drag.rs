@@ -153,6 +153,7 @@ impl Session {
                     Ok(())
                 })?;
             }
+            Drag::Erase => return self.erase_at(p, tol),
             Drag::Marquee { start, .. } => {
                 self.tool.marquee = Some(Rect::from_points(start, p));
             }

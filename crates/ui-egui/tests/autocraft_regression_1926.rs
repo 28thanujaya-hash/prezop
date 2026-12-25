@@ -25,7 +25,7 @@ impl eframe::App for Window {
 }
 
 fn window(cc: &mut eframe::CreationContext<'_>, session: Session) -> Window {
-    let host = craft::host::Host::builder(craft::host::AppInfo { id: "deckcraft", name: "DeckCraft", version: "0" })
+    let host = craft::host::Host::builder(craft::host::AppInfo { id: "deckcraft", name: "PrezoP", version: "0" })
         .files(Arc::new(craft::host::ScriptedFiles::new()))
         .build();
     let clipboard = craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::MemoryClipboard::default());

@@ -58,7 +58,7 @@ fn theme_tiles(query: &str, limit: usize, blank: bool) -> Vec<NewTile> {
             key: NewChoice::Sample,
             label: tl!("Sample deck: Northern Lights").into(),
             detail: String::new(),
-            theme: themes.into_iter().find(|theme| theme.name == "DeckCraft"),
+            theme: themes.into_iter().find(|theme| theme.name == "PrezoP"),
         });
     }
     tiles

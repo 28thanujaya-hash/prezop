@@ -70,8 +70,8 @@ pub struct Theme {
 impl Default for Theme {
     fn default() -> Self {
         builtin_themes().into_iter().next().unwrap_or_else(|| Theme {
-            name: "DeckCraft".into(),
-            colors: ColorScheme::new("DeckCraft", [Rgba::BLACK; 12]),
+            name: "PrezoP".into(),
+            colors: ColorScheme::new("PrezoP", [Rgba::BLACK; 12]),
             fonts: FontScheme::default(),
             format: FormatScheme::default(),
             raw_extra: None,
@@ -121,7 +121,7 @@ pub fn default_format() -> FormatScheme {
         })
     };
     FormatScheme {
-        name: "DeckCraft".into(),
+        name: "PrezoP".into(),
         fills: vec![Fill::solid(ph()), grad(110000, 92000), grad(105000, 80000)],
         lines: vec![Line::solid(ph(), 0.75), Line::solid(ph(), 1.0), Line::solid(ph(), 1.5)],
         effects: vec![
@@ -156,7 +156,7 @@ pub fn default_format() -> FormatScheme {
 /// a built-in theme (so picking one variant after another doesn't drift), else from its own.
 /// 1: as designed; 2 and 3: the accents rotated; 4: dark (light and dark colours swapped).
 pub fn theme_variants(t: &Theme) -> Vec<ColorScheme> {
-    let base = builtin_themes().into_iter().find(|b| b.name == t.name).map_or_else(|| t.colors.clone(), |b| b.colors);
+    let base = builtin_themes().into_iter().find(|b| is_named(&b.name, &t.name)).map_or_else(|| t.colors.clone(), |b| b.colors);
     let rotate = |by: usize| {
         let mut c = base.clone();
         let accents: Vec<_> = base.colors.get(4..10).map(<[_]>::to_vec).unwrap_or_default();
@@ -192,9 +192,9 @@ pub fn builtin_themes() -> Vec<Theme> {
     };
     vec![
         t(
-            "DeckCraft",
+            "PrezoP",
             scheme(
-                "DeckCraft",
+                "PrezoP",
                 ["000000", "FFFFFF", "1E2B3C", "EDEBE7", "2E6FD8", "F26B1D", "2EA36F", "8A5CD8", "D83F6B", "E3B21C", "2E6FD8", "7A5BA6"],
             ),
             "Inter",
@@ -345,11 +345,11 @@ pub fn builtin_format_schemes() -> Vec<FormatScheme> {
 
     let mut lift = default_format();
     lift.name = "Lift".into();
-    lift.effects = vec![Effects::default(), shadow(8.0, 6.0, 28_000), shadow(12.0, 10.0, 35_000)];
+    lift.effects = vec![shadow(6.0, 4.0, 22_000), shadow(8.0, 6.0, 28_000), shadow(12.0, 10.0, 35_000)];
 
     let mut glow_scheme = default_format();
     glow_scheme.name = "Glow".into();
-    glow_scheme.effects = vec![Effects::default(), glow(6.0), glow(12.0)];
+    glow_scheme.effects = vec![glow(4.0), glow(6.0), glow(12.0)];
 
     let mut plain = default_format();
     plain.name = "Plain".into();
@@ -358,4 +358,10 @@ pub fn builtin_format_schemes() -> Vec<FormatScheme> {
     plain.effects = vec![Effects::default(), Effects::default(), Effects::default()];
 
     vec![default_format(), soft, crisp, lift, glow_scheme, plain]
+}
+
+/// Whether a theme called `name` is the built-in theme `builtin`. Files made before the rename call the
+/// first theme DeckCraft; it is the PrezoP theme now.
+pub fn is_named(builtin: &str, name: &str) -> bool {
+    builtin.eq_ignore_ascii_case(name) || (builtin == "PrezoP" && name.eq_ignore_ascii_case("DeckCraft"))
 }
