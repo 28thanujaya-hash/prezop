@@ -17,6 +17,7 @@ macro_rules! tl {
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.deckcraft.png")),
     accent: Some([0xf0, 0x7a, 0x1e]),
+    repo: "28thanujaya-hash/prezop",
     ..craft::update::suite::DECKCRAFT
 };
 
@@ -227,8 +228,6 @@ pub struct SlideApp {
     pub(crate) dictate_ready: bool,
     /// The word looked up in the Thesaurus pane.
     pub thesaurus_query: String,
-    /// Hide only the community link in the About dialog and File page for embedded Web startup.
-    pub(crate) hide_about_community_link: bool,
     /// The running slide show.
     pub show: Option<show::Show>,
     anim_preview: Option<AnimPreview>,

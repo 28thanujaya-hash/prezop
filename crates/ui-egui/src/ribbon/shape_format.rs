@@ -174,7 +174,7 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             Menu::new(tl!("Shape Effects")).opened_by(&response.response, Trigger::Click).show(ui, |ui, cx| effects_menu(app, ui, cx));
         });
     });
-    row.group(RibbonGroup::new("shapeFormat.wordArt", "WordArt Styles", Icon::TextEffects.id().into()), |ui| {
+    row.group(RibbonGroup::new("shapeFormat.wordArt", "Text Art Styles", Icon::TextEffects.id().into()), |ui| {
         Stack::new().show(ui, |ui, _| {
             let response = Button::new(tl!("Text Fill"))
                 .icon(Icon::TextFill.id())

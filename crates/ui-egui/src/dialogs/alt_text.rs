@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 use crate::SlideApp;
 
-const PROMPT: &str = "How would you describe this object and its context to someone who is blind or has low vision?";
+const PROMPT: &str = "Describe what this shows, for people who can't see it. Screen readers read this text aloud.";
 
 fn shared<T: Eq>(values: impl IntoIterator<Item = T>, empty: T) -> Mixed<T> {
     let mut values = values.into_iter();

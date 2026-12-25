@@ -6,8 +6,8 @@ use serde_json::Value;
 use crate::SlideApp;
 
 /// Product information shared by every opening of About.
-fn about_info(show_community: bool) -> AboutInfo {
-    let info = AboutInfo::new(
+fn about_info() -> AboutInfo {
+    AboutInfo::new(
         crate::flavor::app_name(),
         format!(
             "{}\n{}",
@@ -16,10 +16,9 @@ fn about_info(show_community: bool) -> AboutInfo {
         ),
         build_version(),
     )
-    .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")));
-    let info = if show_community { info.community(AboutLink::new(tl!("Join our community on Discord"), links::DISCORD)) } else { info };
-    info.links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
-        .built_with(tl!("Based on DeckCraft by the ArtCraft Team and the DeckCraft contributors · MIT OR Apache-2.0 · © 2026"))
+    .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")))
+    .links([AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
+    .built_with(tl!("Based on DeckCraft by the ArtCraft Team and the DeckCraft contributors · MIT OR Apache-2.0 · © 2026"))
 }
 
 /// "Version X.Y.Z", with the build of [`build_version`].
@@ -43,13 +42,13 @@ fn build_version() -> String {
 }
 
 /// Opens the product information or the requested credits tab.
-pub(crate) fn open(app: &mut SlideApp, _ctx: &egui::Context, host: &mut DialogHost, params: &Value) -> Result<Option<DialogId>, String> {
+pub(crate) fn open(_app: &mut SlideApp, _ctx: &egui::Context, host: &mut DialogHost, params: &Value) -> Result<Option<DialogId>, String> {
     let tab = match params.get("tab").and_then(Value::as_str) {
         Some("contributors") => AboutTab::Contributors,
         Some("models") => AboutTab::Models,
         _ => AboutTab::About,
     };
-    Ok(Some(host.open(HostedAbout::new(about_info(!app.hide_about_community_link), super::credits::credits()).layout(AboutLayout::Column).tab(tab))))
+    Ok(Some(host.open(HostedAbout::new(about_info(), super::credits::credits()).layout(AboutLayout::Column).tab(tab))))
 }
 
 /// Opens each activated product or contributor link once, including across passes of a frame.
@@ -64,28 +63,17 @@ mod tests {
     use egui_kittest::kittest::Queryable as _;
     use serde_json::json;
 
-    use crate::{Services, SlideApp};
-
-    fn about(hide_community: bool) -> egui_kittest::Harness<'static, SlideApp> {
-        let mut harness = crate::test_harness::harness(deckcraft_engine::Session::with_new(), Services::default());
-        if hide_community {
-            harness.state_mut().hide_about_community_link();
-        }
-        harness.state_mut().run("app.about", json!({})).unwrap();
-        harness.run_steps(3);
-        harness
-    }
+    use crate::Services;
 
     #[test]
-    fn embedded_about_hides_only_the_community_link() {
-        let normal = about(false);
-        assert!(normal.query_by_label("Join our community on Discord").is_some());
-        assert!(normal.query_by_label("getartcraft.com/apps/deckcraft").is_some());
-        assert!(normal.query_by_label("Source on GitHub").is_some());
-
-        let embedded = about(true);
-        assert!(embedded.query_by_label("Join our community on Discord").is_none());
-        assert!(embedded.query_by_label("getartcraft.com/apps/deckcraft").is_some());
-        assert!(embedded.query_by_label("Source on GitHub").is_some());
+    fn about_keeps_the_credit_and_source_without_inviting_to_the_original_makers() {
+        let mut harness = crate::test_harness::harness(deckcraft_engine::Session::with_new(), Services::default());
+        harness.state_mut().run("app.about", json!({})).unwrap();
+        harness.run_steps(3);
+        assert!(harness.query_by_label("Source on GitHub").is_some());
+        assert!(harness.query_all_by_label_contains("Based on DeckCraft").next().is_some());
+        for word in ["Discord", "getartcraft"] {
+            assert!(harness.query_all_by_label_contains(word).next().is_none(), "{word}");
+        }
     }
 }

@@ -1,6 +1,6 @@
 # Feature naming
 
-DeckCraft uses **Diagram**, **Diagram Design**, and **Diagram Styles** for its diagram feature, and **Decorative Text** / **Decorative Text Styles** for styled text. Menus, dialogs, tooltips, command labels, errors and newly generated object names use these names.
+DeckCraft uses **Diagram**, **Diagram Design**, and **Diagram Styles** for its diagram feature, and **Text Art** / **Text Art Styles** for styled text. Menus, dialogs, tooltips, command labels, errors and newly generated object names use these names.
 
 ## Compatibility boundary
 

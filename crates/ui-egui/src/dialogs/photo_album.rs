@@ -34,7 +34,7 @@ fn album_item_label(v: &Value) -> String {
     }
 }
 
-const ALBUM_THEMES: &[&str] = &["DeckCraft", "Harbor", "Ember", "Meadow", "Nocturne", "Paper", "Coral Reef", "Slate"];
+const ALBUM_THEMES: &[&str] = &["PrezoP", "Harbor", "Ember", "Meadow", "Nocturne", "Paper", "Coral Reef", "Slate"];
 
 fn current_theme(app: &SlideApp) -> String {
     app.session
@@ -42,7 +42,7 @@ fn current_theme(app: &SlideApp) -> String {
         .and_then(|d| d.doc.masters.first())
         .map(|m| m.theme.name.clone())
         .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| "DeckCraft".into())
+        .unwrap_or_else(|| "PrezoP".into())
 }
 
 fn album_json_id(v: &Value) -> Option<u64> {
@@ -269,7 +269,7 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
             ),
             Param::new("captions", tl!("Captions under pictures"), ParamKind::bool(false)),
             Param::new("grayscale", tl!("ALL pictures black and white"), ParamKind::bool(false)),
-            choice("theme", tl!("Album theme"), "DeckCraft", &ALBUM_THEMES.iter().map(|name| (*name, *name)).collect::<Vec<_>>()),
+            choice("theme", tl!("Album theme"), "PrezoP", &ALBUM_THEMES.iter().map(|name| (*name, *name)).collect::<Vec<_>>()),
             Param::new("album", "Album", ParamKind::int(None, None, 0)).shown(false),
             Param::new("editing", "Editing an album", ParamKind::bool(false)).shown(false),
             Param::new("themeWas", "Opening theme", ParamKind::text("")).shown(false),

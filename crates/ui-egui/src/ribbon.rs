@@ -1,6 +1,6 @@
 //! Title bar, ribbon tabs and the ribbon card with every tab's groups.
 
-use craft::menu::ribbon::{RibbonBody, RibbonFit, RibbonLook};
+use craft::menu::ribbon::{RibbonBody, RibbonFit, RibbonGroup, RibbonLook};
 use craft::menu::{Ribbon, RibbonMenuRequest, RibbonTab};
 use craft::ui::contract::{Bind, BodyCx, Show as _};
 use craft::ui::menu::MenuItem;
@@ -102,7 +102,7 @@ fn contextual(app: &SlideApp) -> Vec<&'static str> {
 const DIAGRAM_TAB_ID: &str = "SmartArt Design";
 
 fn tab_label(id: &str) -> &str {
-    id
+    if id == DIAGRAM_TAB_ID { "Diagram Design" } else { id }
 }
 
 const TABS: [&str; 11] = ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View", "Help"];
@@ -234,6 +234,11 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             }
             if let TabKey::Tab(id) = key {
                 missing::not_built_yet(row, id);
+                // The scrolling row draws only whole groups, and scrolled to its end it stops a fraction of a
+                // point short of the last group's edge, so that group was never drawn on a narrow screen (Add
+                // Animation, Timing, Video and Audio on a 1366-wide laptop, 25 Dec 2026). An empty end group takes
+                // that fraction, and the real last group stands wholly in view.
+                row.group(RibbonGroup::new("row-end", "", Icon::Preview.id().into()), |_| {});
             }
         });
     if collapsed != app.ui.ribbon_collapsed {
@@ -357,7 +362,7 @@ mod feature_name_tests {
         h.run_steps(3);
         let response = reply.try_recv().expect("the tab request was answered");
         assert!(response["ok"].as_bool().unwrap_or(false), "{response}");
-        let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, "SmartArt Design");
+        let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, "Diagram Design");
         assert!(tab.accesskit_node().is_selected().unwrap_or(false), "the saved key must select the renamed tab");
         assert_eq!(h.state().ui.tab, saved, "display words must not replace the saved key");
     }

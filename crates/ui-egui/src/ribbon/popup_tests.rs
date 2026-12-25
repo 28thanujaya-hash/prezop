@@ -80,3 +80,28 @@ fn add_animation_shows_effect_names_as_written() {
     h.run_steps(4);
     assert!(h.query_by_label("Grow & Turn").is_some(), "the ampersand of an effect name is taken as a mnemonic marker");
 }
+
+/// On a 1366-wide laptop screen the last groups of a tab stand past the ribbon's edge. Scrolling the ribbon
+/// right brings them into view, and they answer a click (25 Dec 2026: Add Animation, Trigger and Video were
+/// listed but never drawn there).
+#[test]
+fn the_last_groups_of_a_tab_can_be_scrolled_to_and_pressed_on_a_laptop_screen() {
+    for (tab, button, opened) in [("Animations", "Add Animation", "Grow & Turn")] {
+        let mut h = picture_format(1366.0);
+        h.state_mut().ui.tab = tab.into();
+        h.run_steps(4);
+        for _ in 0..6 {
+            match h.query_by_label("Scroll ribbon right") {
+                Some(arrow) => arrow.click(),
+                None => break,
+            }
+            h.run_steps(4);
+        }
+        let node = h.get_by_role_and_label(Role::Button, button);
+        let shown = h.ctx.content_rect();
+        assert!(node.rect().max.x <= shown.max.x && node.rect().min.x >= shown.min.x, "{tab} > {button} stands in the window at {:?}", node.rect());
+        node.click();
+        h.run_steps(4);
+        assert!(h.query_all_by_label(opened).count() > 0, "{tab} > {button} opened {opened}");
+    }
+}

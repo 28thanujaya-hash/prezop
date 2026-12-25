@@ -279,7 +279,7 @@ fn the_clipboard_pane_pastes_an_older_copy() {
         s.execute("edit.copy", &json!({})).unwrap();
     }
     let mut h = wide(s, "Home");
-    click(&mut h, "Office Clipboard…");
+    click(&mut h, "Clipboard Pane…");
     let before = shape_count(&h);
     click(&mut h, "1 object: first words");
     assert_eq!(shape_count(&h), before + 1);

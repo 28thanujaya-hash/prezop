@@ -362,6 +362,17 @@ mod tests {
         assert_eq!(strokes(&s).iter().max(), Some(&2), "the pen goes on in the slide's own ink");
     }
 
+    /// The eraser dragged from beside a stroke across it erases it, as a person rubs it out (Gemini, 25 Dec 2026).
+    #[test]
+    fn the_eraser_erases_what_it_is_dragged_across() {
+        let mut s = slide();
+        pen(&mut s, &[(100.0, 100.0), (100.0, 130.0), (100.0, 160.0)]);
+        pen(&mut s, &[(400.0, 100.0), (400.0, 130.0), (400.0, 160.0)]);
+        s.set_tool(ToolKind::Ink { mode: "eraser".into(), color: deckcraft_color::Rgba::BLACK, width: 2.0 });
+        drag(&mut s, &[(60.0, 130.0), (80.0, 130.0), (100.0, 130.0), (120.0, 130.0), (140.0, 130.0)]);
+        assert_eq!(strokes(&s).iter().sum::<usize>(), 1, "the crossed stroke is gone and the other stays");
+    }
+
     #[test]
     fn handwriting_becomes_an_equation_and_undo_brings_it_back() {
         let mut s = slide();

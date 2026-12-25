@@ -289,6 +289,7 @@ impl Session {
             }
             ToolKind::Ink { mode, .. } => {
                 if mode == "eraser" {
+                    self.tool.drag = Some(Drag::Erase);
                     return self.erase_at(p, tol);
                 }
                 let sample = self.ink_sample(p);
@@ -396,7 +397,7 @@ impl Session {
                     bp.warp.map(|n| (n, bp.warp_adj))
                 });
                 if let Some((name, base)) = found {
-                    self.begin("Adjust Decorative Text");
+                    self.begin("Adjust Text Art");
                     self.tool.drag = Some(Drag::Warp { id, index, name, base, orig });
                 }
             }

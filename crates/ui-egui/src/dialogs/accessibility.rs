@@ -39,7 +39,7 @@ impl StackDialog for AccessibilityDialog {
         let shown = FormDialog::<bool>::own(tl!("Accessibility Checker")).buttons(FormButtons::Close).show(ui, |ui, _, _| {
             let source = Findings::new(&self.findings);
             let events = FindingsList::new("Accessibility issues")
-                .empty(tl!("No accessibility issues found. People with disabilities should not have difficulty reading this document."))
+                .empty(tl!("The check found nothing that would make these slides hard to read."))
                 .max_rows(12)
                 .show_items(ui, &source, &mut |key, icx| self.findings[*key as usize].row(&icx.words::<FindingsWords>()))
                 .events;

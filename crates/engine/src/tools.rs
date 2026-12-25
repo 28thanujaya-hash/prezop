@@ -199,6 +199,8 @@ enum Drag {
         start: Point,
         add: bool,
     },
+    /// The ink eraser held down: every stroke the pointer passes over is erased.
+    Erase,
     /// Lasso Select's loop so far; `add` keeps the earlier selection.
     Lasso {
         points: Vec<Point>,

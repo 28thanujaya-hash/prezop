@@ -1,5 +1,5 @@
-# DeckCraft's built-in thesaurus: headword|synonym, synonym, ...
-# Written for DeckCraft (no third-party word list). Lowercase; one meaning group per line;
+# PrezoP's built-in thesaurus: headword|synonym, synonym, ...
+# Written for PrezoP and PreseW (no third-party word list). Lowercase; one meaning group per line;
 # a headword may appear on several lines (one per sense).
 ability|capability, capacity, skill, competence, talent
 able|capable, competent, qualified, skilled
@@ -262,3 +262,456 @@ well|effectively, successfully, nicely, properly
 work|labor, effort, activity, job
 work|function, operate, run, succeed
 year|annum, twelve months
+slow|unhurried, gradual, leisurely, sluggish
+happy|glad, cheerful, content, joyful, pleased
+sad|unhappy, sorrowful, downcast, gloomy
+say|state, tell, remark, mention
+beautiful|lovely, attractive, gorgeous, stunning
+hard|difficult, tough, demanding, firm
+very|extremely, highly, truly, really
+shared|common, joint, communal, mutual
+community|group, society, collective, circle
+about|approximately, roughly, nearly, concerning
+accident|mishap, crash, collision, misfortune
+act|perform, behave, do, operate
+action|deed, step, measure, activity
+active|busy, lively, energetic, engaged
+advice|guidance, counsel, recommendation, suggestion
+afraid|scared, frightened, fearful, anxious
+agree|consent, concur, approve, accept
+almost|nearly, practically, virtually, about
+also|too, additionally, besides, moreover
+always|constantly, forever, invariably, continually
+amazing|astonishing, remarkable, incredible, wonderful
+amount|quantity, sum, volume, total
+angry|furious, irate, annoyed, cross
+annoy|irritate, bother, vex, disturb
+appear|emerge, seem, surface, arise
+argue|debate, dispute, quarrel, contend
+argument|dispute, debate, quarrel, case
+arrive|come, reach, land, appear
+attractive|appealing, charming, pretty, pleasing
+average|ordinary, typical, usual, mean
+avoid|evade, dodge, shun, escape
+aware|conscious, informed, mindful, alert
+battle|fight, conflict, combat, struggle
+because|since, as, for
+become|grow, turn, develop into
+before|earlier, previously, formerly
+believe|think, trust, accept, hold
+better|superior, finer, improved
+brave|courageous, bold, fearless, daring
+break|smash, shatter, fracture, interrupt
+bring|carry, fetch, deliver, take
+broad|wide, extensive, large, general
+busy|occupied, active, engaged, hectic
+calm|peaceful, quiet, serene, tranquil
+certain|sure, definite, confident, positive
+chance|opportunity, possibility, luck, odds
+clean|spotless, pure, tidy, wash
+clever|smart, bright, intelligent, shrewd
+cold|chilly, cool, icy, freezing
+collect|gather, assemble, accumulate, amass
+come|arrive, approach, appear, reach
+comfortable|cozy, snug, relaxed, at ease
+condition|state, shape, circumstance, requirement
+confuse|puzzle, bewilder, perplex, mix up
+connect|join, link, attach, unite
+constant|steady, continual, unchanging, regular
+control|manage, command, regulate, power
+correct|right, accurate, proper, fix
+crowd|throng, mob, mass, group
+cruel|harsh, brutal, heartless, unkind
+cry|weep, sob, shout, call
+cut|slice, trim, reduce, carve
+damage|harm, injure, hurt, spoil
+danger|risk, peril, hazard, threat
+dangerous|risky, hazardous, unsafe, perilous
+dark|dim, gloomy, shadowy, murky
+decision|choice, verdict, ruling, conclusion
+deep|profound, bottomless, intense, low
+delay|postpone, defer, hold up, wait
+delicious|tasty, appetizing, delectable, flavorful
+demand|require, insist, request, need
+destroy|ruin, demolish, wreck, devastate
+detail|particular, point, feature, item
+dirty|filthy, soiled, grimy, unclean
+discover|find, learn, uncover, detect
+disease|illness, sickness, ailment, disorder
+do|perform, carry out, execute, accomplish
+doubt|uncertainty, question, suspicion, distrust
+dry|arid, parched, dull, dehydrated
+early|ahead of time, premature, initial, beginning
+earn|gain, make, deserve, win
+education|schooling, learning, teaching, training
+empty|vacant, bare, hollow, blank
+enemy|foe, opponent, rival, adversary
+energy|power, vigor, strength, vitality
+enjoy|like, relish, appreciate, savor
+enter|go in, join, access, penetrate
+equal|same, identical, even, equivalent
+evidence|proof, data, confirmation, testimony
+exact|precise, accurate, correct, specific
+examine|inspect, study, check, investigate
+exciting|thrilling, stirring, stimulating, gripping
+expensive|costly, dear, pricey, high-priced
+extra|additional, more, spare, further
+extreme|intense, severe, excessive, utmost
+fair|just, impartial, reasonable, honest
+fall|drop, descend, tumble, decline
+false|untrue, wrong, incorrect, fake
+family|relatives, household, kin, relations
+famous|well-known, renowned, celebrated, noted
+fear|dread, terror, alarm, fright
+feeling|emotion, sense, sensation, mood
+few|some, not many, scarce, hardly any
+field|area, meadow, subject, domain
+fight|battle, struggle, combat, brawl
+fix|repair, mend, correct, restore
+follow|pursue, track, obey, succeed
+food|nourishment, meals, provisions, fare
+foolish|silly, unwise, absurd, stupid
+force|power, strength, compel, pressure
+forget|overlook, neglect, omit, disregard
+form|shape, structure, figure, type
+free|liberated, independent, complimentary, release
+friend|companion, pal, ally, mate
+friendly|kind, warm, amiable, sociable
+full|complete, filled, packed, whole
+funny|amusing, humorous, comical, hilarious
+gather|collect, assemble, accumulate, meet
+general|common, broad, overall, universal
+gentle|mild, soft, tender, kind
+gift|present, donation, offering, talent
+go|travel, move, proceed, leave
+group|set, team, collection, party
+guess|estimate, suppose, suspect, speculate
+guide|lead, direct, steer, escort
+habit|custom, practice, routine, tendency
+happen|occur, take place, arise, come about
+harm|damage, hurt, injure, injury
+hate|detest, loathe, dislike, despise
+have|own, possess, hold, keep
+healthy|fit, well, sound, robust
+heavy|weighty, hefty, bulky, burdensome
+hide|conceal, cover, mask, disguise
+hit|strike, knock, beat, punch
+hold|grasp, grip, keep, contain
+home|house, residence, dwelling, household
+honest|truthful, sincere, frank, fair
+hope|wish, desire, expect, trust
+hot|warm, boiling, scorching, heated
+however|but, nevertheless, still, yet
+huge|enormous, immense, giant, massive
+hungry|starving, famished, ravenous
+hurry|rush, hasten, speed, dash
+hurt|injure, harm, wound, pain
+ill|sick, unwell, ailing, poorly
+intelligent|smart, clever, bright, wise
+intend|plan, mean, aim, propose
+interesting|engaging, absorbing, fascinating, appealing
+introduce|present, launch, establish, begin
+join|unite, connect, link, combine
+journey|trip, voyage, travel, expedition
+judge|assess, evaluate, decide, rate
+kill|slay, murder, destroy, end
+kind|type, sort, caring, gentle
+know|understand, realize, recognize, be aware of
+lack|shortage, absence, need, want
+late|tardy, overdue, delayed, behind
+laugh|chuckle, giggle, chortle, grin
+law|rule, regulation, statute, act
+leave|depart, exit, abandon, go
+legal|lawful, legitimate, valid, permitted
+like|enjoy, similar, appreciate, fancy
+limit|boundary, restrict, maximum, cap
+listen|hear, attend, heed, pay attention
+live|reside, dwell, exist, inhabit
+long|lengthy, extended, prolonged, extensive
+lose|misplace, mislay, forfeit, fail
+loud|noisy, blaring, deafening, booming
+love|adore, cherish, affection, devotion
+lucky|fortunate, blessed, favored
+many|numerous, several, countless, various
+mark|sign, label, stain, grade
+material|substance, fabric, matter, stuff
+mean|intend, signify, unkind, average
+middle|center, core, midpoint, heart
+mistake|error, fault, slip, oversight
+mix|blend, combine, stir, merge
+modern|current, contemporary, recent, up-to-date
+money|cash, funds, currency, wealth
+much|plenty, a lot, considerably, greatly
+name|title, call, label, designation
+narrow|thin, slim, tight, limited
+natural|normal, organic, genuine, inborn
+near|close, nearby, adjacent, beside
+neat|tidy, orderly, trim, clean
+necessary|needed, required, essential, vital
+nervous|anxious, uneasy, tense, jumpy
+never|not ever, at no time
+nice|pleasant, kind, agreeable, lovely
+noise|sound, racket, din, clamor
+normal|usual, ordinary, regular, typical
+notice|observe, see, spot, announcement
+now|currently, immediately, at present, today
+object|thing, item, article, purpose
+obvious|clear, evident, plain, apparent
+occur|happen, take place, arise, come about
+often|frequently, regularly, repeatedly, commonly
+only|just, merely, simply, solely
+opinion|view, belief, judgment, thought
+opposite|reverse, contrary, facing, converse
+order|command, arrangement, sequence, request
+original|first, initial, new, unique
+other|another, different, additional, alternative
+particular|specific, special, certain, distinct
+pay|compensate, reimburse, settle, wage
+peace|calm, harmony, quiet, tranquility
+perfect|flawless, ideal, faultless, excellent
+perhaps|maybe, possibly, conceivably
+permission|consent, approval, leave, authorization
+person|individual, human, being, somebody
+picture|image, photograph, illustration, drawing
+place|location, spot, put, position
+pleasant|agreeable, enjoyable, nice, delightful
+polite|courteous, civil, respectful, well-mannered
+poor|needy, impoverished, inferior, weak
+power|strength, force, authority, energy
+practical|useful, sensible, realistic, functional
+prepare|ready, arrange, plan, get ready
+pretty|attractive, lovely, beautiful, fairly
+prevent|stop, avoid, block, hinder
+promise|vow, pledge, guarantee, assure
+proper|correct, suitable, appropriate, right
+protect|guard, defend, shield, shelter
+proud|satisfied, arrogant, honored, pleased
+prove|show, confirm, demonstrate, verify
+public|open, common, civic, communal
+put|place, set, lay, position
+quickly|rapidly, swiftly, fast, promptly
+quiet|silent, still, hushed, calm
+quite|fairly, rather, completely, entirely
+raise|lift, increase, elevate, boost
+rare|uncommon, scarce, unusual, infrequent
+ready|prepared, set, willing, available
+real|actual, genuine, true, authentic
+realize|understand, grasp, achieve, recognize
+receive|get, accept, obtain, collect
+refuse|decline, reject, deny, turn down
+relationship|connection, link, bond, association
+remember|recall, recollect, retain, think of
+respect|admire, esteem, honor, regard
+responsible|accountable, reliable, liable, in charge
+rest|relax, remainder, break, pause
+return|come back, go back, restore, give back
+rich|wealthy, affluent, prosperous, abundant
+right|correct, proper, accurate, just
+rise|climb, increase, ascend, go up
+road|street, route, way, path
+rough|uneven, coarse, harsh, approximate
+rude|impolite, discourteous, insolent, coarse
+rule|regulation, law, govern, principle
+scared|afraid, frightened, terrified, fearful
+seem|appear, look, sound, feel
+send|dispatch, transmit, mail, forward
+sensible|reasonable, practical, wise, rational
+separate|divide, part, split, distinct
+serious|grave, solemn, severe, earnest
+shape|form, figure, outline, mold
+sharp|keen, pointed, acute, cutting
+short|brief, concise, small, little
+shout|yell, scream, call, cry
+shy|timid, bashful, reserved, modest
+sick|ill, unwell, ailing, poorly
+silly|foolish, absurd, ridiculous, daft
+situation|circumstance, condition, position, case
+sleep|rest, nap, slumber, doze
+smart|clever, intelligent, bright, stylish
+smooth|even, flat, sleek, polished
+soft|tender, gentle, mild, cushiony
+some|several, a few, certain, various
+sometimes|occasionally, now and then, at times
+soon|shortly, presently, before long, quickly
+sort|kind, type, arrange, classify
+sound|noise, tone, solid, healthy
+speak|talk, say, converse, express
+special|particular, exceptional, unique, distinctive
+speed|pace, rate, velocity, swiftness
+stay|remain, wait, linger, continue
+steal|rob, thieve, take, swipe
+stop|halt, cease, end, prevent
+story|tale, account, narrative, report
+strange|odd, unusual, peculiar, weird
+study|learn, examine, research, review
+stupid|foolish, silly, dull, unwise
+subject|topic, theme, matter, issue
+sudden|abrupt, unexpected, swift, immediate
+suitable|appropriate, fitting, proper, right
+surprise|astonish, amaze, shock, wonder
+take|grab, seize, carry, accept
+talk|speak, chat, converse, discuss
+teach|instruct, educate, train, coach
+terrible|awful, dreadful, horrible, appalling
+therefore|so, thus, consequently, hence
+thin|slim, slender, narrow, lean
+thing|object, item, article, matter
+throw|toss, hurl, fling, cast
+tired|weary, exhausted, fatigued, sleepy
+together|jointly, collectively, as one, side by side
+top|summit, peak, highest, best
+touch|feel, handle, contact, tap
+travel|journey, tour, go, move
+trouble|difficulty, problem, bother, worry
+true|correct, real, accurate, genuine
+trust|believe, rely on, confidence, faith
+try|attempt, endeavor, seek, test
+turn|rotate, spin, twist, revolve
+type|kind, sort, category, class
+ugly|unattractive, unsightly, hideous, plain
+urgent|pressing, critical, immediate, vital
+usual|normal, customary, typical, common
+usually|normally, generally, typically, commonly
+visit|call on, see, stop by, tour
+wait|stay, linger, pause, remain
+walk|stroll, stride, march, hike
+want|desire, wish, need, crave
+warm|heated, mild, friendly, lukewarm
+warn|alert, caution, advise, notify
+watch|observe, look at, view, guard
+wealthy|rich, affluent, prosperous, well-off
+weird|strange, odd, bizarre, peculiar
+wet|damp, soaked, moist, soggy
+whole|entire, complete, total, full
+wide|broad, extensive, vast, spacious
+win|triumph, succeed, gain, prevail
+wise|sensible, prudent, intelligent, shrewd
+wish|desire, want, hope, longing
+wonderful|marvelous, splendid, superb, fantastic
+word|term, expression, name
+worry|concern, fret, anxiety, trouble
+write|compose, record, pen, draft
+wrong|incorrect, mistaken, false, improper
+young|youthful, juvenile, immature, little
+adult|grown-up, mature
+airplane|plane, aircraft, jet
+alone|solitary, apart, single-handed
+ancient|old, antique, early
+animal|creature, beast
+announce|declare, proclaim, reveal
+apartment|flat, unit, lodging
+apologize|regret, express regret
+artist|painter, creator, craftsperson
+author|writer, creator, novelist
+baby|infant, newborn, child
+bag|sack, pouch, case
+beach|shore, coast, seaside
+blame|accuse, fault, condemn
+boat|ship, vessel, craft
+book|volume, publication, work
+boring|dull, tedious, dreary
+boss|manager, chief, supervisor
+boy|lad, youth
+building|structure, house, construction
+car|vehicle, automobile
+careless|sloppy, reckless, hasty
+carry|bear, transport, bring
+celebrate|honor, commemorate, rejoice
+center|middle, core, heart
+century|hundred years, age
+child|youngster, kid, youth
+city|town, municipality, metropolis
+class|lesson, course, group
+clothes|clothing, garments, outfit
+color|shade, hue, tint
+country|nation, land, state
+daily|everyday, day-to-day, regular
+date|day, time, appointment
+day|daytime, date
+death|passing, end, loss
+door|entrance, entry, gate
+dream|vision, hope, fantasy
+drink|sip, beverage, swallow
+drive|steer, motor, travel
+eat|consume, dine, devour
+employee|worker, staff member
+engine|motor, machine
+evening|dusk, nightfall, sunset
+excited|thrilled, eager, enthusiastic
+eye|look, sight, gaze
+face|look, expression, features
+farm|ranch, homestead, estate
+flower|bloom, blossom
+fly|soar, glide, hover
+garden|yard, plot, grounds
+girl|lass, young woman
+government|administration, authority, state
+guest|visitor, caller, company
+hill|slope, rise, mound
+history|past, record, background
+hole|opening, gap, cavity
+holiday|vacation, break, festival
+hospital|clinic, infirmary
+hour|time, period
+house|home, residence, dwelling
+language|speech, tongue
+leader|head, chief, director
+lesson|class, lecture, teaching
+letter|message, note, character
+library|book collection, archive
+machine|device, engine, apparatus
+meal|food, dish, feast
+member|participant, associate
+minute|moment, tiny
+month|four weeks, period
+morning|dawn, daybreak, sunrise
+mountain|peak, summit, height
+music|melody, tune, harmony
+neighbor|person next door, local
+news|report, information, update
+night|darkness, nighttime
+ocean|sea, deep
+office|workplace, bureau, department
+owner|holder, proprietor
+page|sheet, leaf, side
+paint|color, coat, decorate
+park|garden, green, grounds
+party|celebration, gathering, event
+photo|picture, photograph, image
+potter|ceramist, craftsperson
+president|head, leader, chair
+prize|award, reward, trophy
+rain|shower, drizzle, downpour
+reader|bookworm, subscriber
+river|stream, waterway
+room|space, chamber, area
+school|academy, college, institution
+sea|ocean, deep
+season|period, time of year
+second|moment, next
+shop|store, market, boutique
+sign|signal, mark, symbol
+song|tune, melody, track
+spring|springtime, leap, source
+star|celebrity, sun
+store|shop, keep, market
+street|road, avenue, lane
+student|pupil, learner, scholar
+studio|workshop, workroom, atelier
+summer|summertime, warm season
+table|desk, chart, grid
+teacher|instructor, tutor, educator
+town|village, municipality, community
+tree|sapling, plant
+trip|journey, tour, outing
+visitor|guest, caller, tourist
+voice|speech, tone, sound
+war|conflict, battle, fighting
+water|moisture, liquid
+weekend|days off, saturday and sunday
+window|pane, opening
+winter|wintertime, cold season
+woman|lady, female
+worker|employee, laborer, member of staff
+world|earth, globe, planet
+writer|author, novelist, journalist

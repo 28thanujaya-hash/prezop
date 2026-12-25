@@ -300,6 +300,16 @@ icons! {
     Print => "print",
     Settings => "settings",
     Help => "help",
+    /// Help › Contact Support: a headset.
+    Support => "support",
+    /// Help › Feedback: a written speech bubble.
+    Feedback => "feedback",
+    /// Help › What's New: a gift box.
+    WhatsNew => "whats-new",
+    /// Help › Show Training: a lesson board on its stand.
+    Training => "training",
+    /// Help › Get Mobile App: a phone.
+    Mobile => "mobile",
     Info => "info",
     Warning => "warning",
     Lock => "lock",

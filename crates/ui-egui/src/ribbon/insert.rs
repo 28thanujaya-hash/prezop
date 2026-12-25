@@ -96,7 +96,7 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             icons_popup(app, ui, cx);
         });
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "smartart"})))
-            .label(tl!("SmartArt"))
+            .label(tl!("Diagram"))
             .icon(Icon::SmartArt.id())
             .arrangement(Arrangement::Stacked)
             .show(ui);
@@ -169,15 +169,15 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .icon(Icon::HeaderFooter.id())
             .arrangement(Arrangement::Stacked)
             .show(ui);
-        let decorative = Button::new(tl!("WordArt"))
+        let decorative = Button::new(tl!("Text Art"))
             .icon(Icon::WordArt.id())
             .arrangement(Arrangement::Stacked)
             .enabled(commands::resolve(ui.ctx(), "insert.wordArt").enabled)
             .show(ui);
-        Menu::new(tl!("WordArt")).opened_by(&decorative.response, Trigger::Click).show(ui, |ui, _| {
+        Menu::new(tl!("Text Art")).opened_by(&decorative.response, Trigger::Click).show(ui, |ui, _| {
             for style in 0..6 {
                 MenuItem::command(CommandRef::with_params("insert.wordArt", json!({"style": style})))
-                    .label(crate::i18n::fmt(tl!("WordArt style {n}"), &[("n", (style + 1).to_string().as_str())]))
+                    .label(crate::i18n::fmt(tl!("Text Art style {n}"), &[("n", (style + 1).to_string().as_str())]))
                     .show(ui);
             }
         });

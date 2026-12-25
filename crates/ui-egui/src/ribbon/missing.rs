@@ -40,7 +40,7 @@ pub(super) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         design_suggestions(ui);
     });
     row.group(RibbonGroup::new("home.voice", "Voice", Icon::Record.id().into()), |ui| {
-        run(ui, "Office Clipboard…", Icon::Paste, "view.pane", json!({"pane": "clipboard"}));
+        run(ui, "Clipboard Pane…", Icon::Paste, "view.pane", json!({"pane": "clipboard"}));
         let why = if deckcraft_engine::dictation::AVAILABLE { "Click in a text box first" } else { "Dictate uses the speech recognition of Windows" };
         ToggleButton::command("tools.dictate")
             .icon(Icon::Record.id())
@@ -192,7 +192,13 @@ fn clear_recording(app: &mut SlideApp, ui: &mut egui::Ui, slide: usize) {
 
 /// A button that opens a page in the browser.
 fn link(app: &mut SlideApp, ui: &mut egui::Ui, label: &'static str, url: &str) {
-    if Button::new(tl!(label)).icon(Icon::Help.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
+    let icon = match label {
+        "Contact Support" => Icon::Support,
+        "Feedback" => Icon::Feedback,
+        "What's New" => Icon::WhatsNew,
+        _ => Icon::Help,
+    };
+    if Button::new(tl!(label)).icon(icon.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
         app.open_url(url);
     }
 }
@@ -322,7 +328,7 @@ pub(super) fn table_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         pen_menu(app, ui, "Pen Style", &[("Solid", "solid"), ("Dash", "dash"), ("Dot", "sysDot"), ("Dash Dot", "dashDot")], "dash");
         pen_menu(app, ui, "Pen Weight", &[("0.5 pt", "0.5"), ("1 pt", "1"), ("1.5 pt", "1.5"), ("2.25 pt", "2.25"), ("3 pt", "3")], "width");
     });
-    row.group(RibbonGroup::new("table.wordart", "WordArt Styles", Icon::TextEffects.id().into()), |ui| {
+    row.group(RibbonGroup::new("table.wordart", "Text Art Styles", Icon::TextEffects.id().into()), |ui| {
         text_fill(app, ui);
         text_effects(app, ui);
         format_text(app, ui);
@@ -451,7 +457,7 @@ pub(super) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app,
             ui,
             "Quick Layout",
-            Icon::ChartStyles,
+            Icon::ChartElements,
             &[
                 ("Title and legend", "chart.options", json!({"title": "Chart Title", "legend": "b", "dataLabels": false})),
                 ("Title and labels", "chart.options", json!({"title": "Chart Title", "dataLabels": true})),
@@ -462,7 +468,7 @@ pub(super) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app,
             ui,
             "Change Colors",
-            Icon::ChartStyles,
+            Icon::Palette,
             &[("Colorful", "chart.options", json!({"palette": "colorful"})), ("Monochrome", "chart.options", json!({"palette": "monochrome"}))],
         );
         menu(
@@ -481,20 +487,20 @@ pub(super) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("chart.dataExtra", "Data", Icon::EditData.id().into()), |ui| {
         run(ui, "Switch Row/Column", Icon::SwitchRowCol, "chart.data", json!({"swap": true}));
         run(ui, "Select Data…", Icon::EditData, "app.dialog", json!({"id": "chartData"}));
-        run(ui, "Refresh Data", Icon::EditData, "chart.data", json!({"refresh": true}));
+        run(ui, "Refresh Data", Icon::Loop, "chart.data", json!({"refresh": true}));
     });
 }
 
 pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("chart.selection", "Current Selection", Icon::FormatBackground.id().into()), |ui| {
         run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
-        run(ui, "Format Selection", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
+        run(ui, "Format Selection", Icon::Settings, "view.pane", json!({"pane": "format"}));
         run(ui, "Reset to Match Style", Icon::ChartStyles, "chart.series", json!({"series": null, "fill": null, "line": null}));
         run(ui, "Selection Pane…", Icon::SelectionPane, "view.pane", json!({"pane": "selection"}));
     });
     // The text of a chart (title, axes, legend and labels) has one colour.
     let text = |color: &str| json!({"textColor": color});
-    row.group(RibbonGroup::new("chart.wordart", "WordArt Styles", Icon::FontColor.id().into()), |ui| {
+    row.group(RibbonGroup::new("chart.wordart", "Text Art Styles", Icon::FontColor.id().into()), |ui| {
         menu(
             app,
             ui,
@@ -513,7 +519,7 @@ pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app,
             ui,
             "Text Styles",
-            Icon::TextEffects,
+            Icon::WordArt,
             &[
                 ("Fill - Dark", "chart.options", text("#1F4E79")),
                 ("Fill - Accent", "chart.options", text("accent1")),
@@ -538,7 +544,7 @@ pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 ("Glow, 18 pt", FX, json!({"glow": 18})),
             ],
         );
-        run(ui, "Format Text Effects…", Icon::TextEffects, "view.pane", json!({"pane": "textEffects"}));
+        run(ui, "Format Text Effects…", Icon::Settings, "view.pane", json!({"pane": "textEffects"}));
     });
     row.group(RibbonGroup::new("chart.shapes", "Insert Shapes", Icon::Shapes.id().into()), |ui| {
         let opener = Button::new(tl!("Shapes"))
@@ -756,7 +762,7 @@ fn text_effects(app: &mut SlideApp, ui: &mut egui::Ui) {
 }
 
 fn format_text(app: &mut SlideApp, ui: &mut egui::Ui) {
-    if Button::new(tl!("Format Text Effects…")).icon(Icon::TextEffects.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
+    if Button::new(tl!("Format Text Effects…")).icon(Icon::Settings.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
         app.ui.format_tab = "text".into();
         let _ = app.run("view.pane", json!({"pane": "format"}));
     }
@@ -770,14 +776,17 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
         "Slide Show" => &[
             ("Record", Icon::Record),
             ("Always Use Subtitles", Icon::Subtitles),
-            ("Subtitle Settings", Icon::Subtitles),
+            ("Subtitle Settings", Icon::Settings),
             ("Keep Slides Updated", Icon::SetUpShow),
             ("Rehearse with Coach", Icon::Coach),
         ],
-        "Record" => {
-            &[("Cameo", Icon::Cameo), ("Screen Recording", Icon::ScreenRecording), ("Export to Video", Icon::Export), ("Reset to Cameo", Icon::Cameo)]
-        }
-        "Help" => &[("Show Training", Icon::Help), ("Get PowerPoint Mobile App", Icon::Help)],
+        "Record" => &[
+            ("Cameo", Icon::Cameo),
+            ("Screen Recording", Icon::ScreenRecording),
+            ("Export to Video", Icon::Export),
+            ("Reset to Cameo", Icon::ResetPicture),
+        ],
+        "Help" => &[("Show Training", Icon::Training), ("Get Mobile App", Icon::Mobile)],
         _ => &[],
     }
 }

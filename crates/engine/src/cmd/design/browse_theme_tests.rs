@@ -137,10 +137,10 @@ fn effect_scheme_replaces_format_and_keeps_colours_and_fonts() {
     let mut s = crate::Session::with_new();
     let listed = s.execute("design.themes", &json!({})).unwrap();
     let names: Vec<String> = listed["effectSchemes"].as_array().unwrap().iter().filter_map(|v| v.as_str().map(str::to_string)).collect();
-    assert_eq!(names, ["DeckCraft", "Soft", "Crisp", "Lift", "Glow", "Plain"]);
+    assert_eq!(names, ["PrezoP", "Soft", "Crisp", "Lift", "Glow", "Plain"]);
 
     let n = undo_len(&s);
-    s.execute("design.effects", &json!({"name": "DeckCraft"})).unwrap();
+    s.execute("design.effects", &json!({"name": "PrezoP"})).unwrap();
     assert_eq!(undo_len(&s), n, "the scheme already on the theme is not an undo step");
     let err = s.execute("design.effects", &json!({"name": "Office"})).unwrap_err().to_string();
     assert!(err.contains("no effect scheme"), "{err}");
@@ -288,4 +288,18 @@ fn missing_title_placeholder_is_recreated(s: &mut Session) {
     let box_ = title.xfrm.unwrap();
     assert!((box_.x - 60.0).abs() < 0.01 && (box_.y - 29.0).abs() < 0.01);
     assert!((box_.w - 840.0).abs() < 0.01 && (box_.h - 104.0).abs() < 0.01);
+}
+
+/// Design › Effects changes how a shape with a theme style looks (Gemini, 25 Dec 2026, saw no change in the
+/// file: the effect scheme lives in the theme, so the slides look different without a shape changing).
+#[test]
+fn an_effect_scheme_changes_how_a_styled_shape_looks() {
+    let mut s = crate::Session::with_new();
+    s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+    s.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 300, 200]})).unwrap();
+    let slide = s.doc().unwrap().selection.slide;
+    let picture = |s: &crate::Session| deckcraft_render::render_slide(&s.doc().unwrap().doc, slide, &deckcraft_render::RenderOpts::default()).pixels;
+    let before = picture(&s);
+    s.execute("design.effects", &json!({"name": "Glow"})).unwrap();
+    assert!(before != picture(&s), "the Glow effects show on the styled shape");
 }
