@@ -594,7 +594,9 @@ mod plain_error_tests {
     #[test]
     fn a_command_error_reads_as_a_sentence() {
         assert_eq!(
-            super::plain_error("invalid parameters for `picture.removeBackground`: no background found: select a picture whose edges show its background"),
+            super::plain_error(
+                "invalid parameters for `picture.removeBackground`: no background found: select a picture whose edges show its background"
+            ),
             "No background found: select a picture whose edges show its background."
         );
         assert_eq!(super::plain_error("command `edit.undo` is not available right now: nothing to undo"), "Nothing to undo.");

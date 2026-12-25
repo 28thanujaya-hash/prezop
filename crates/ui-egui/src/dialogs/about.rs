@@ -42,7 +42,7 @@ fn build_version() -> String {
 }
 
 /// Opens the product information or the requested credits tab.
-pub(crate) fn open(app: &mut SlideApp, _ctx: &egui::Context, host: &mut DialogHost, params: &Value) -> Result<Option<DialogId>, String> {
+pub(crate) fn open(_app: &mut SlideApp, _ctx: &egui::Context, host: &mut DialogHost, params: &Value) -> Result<Option<DialogId>, String> {
     let tab = match params.get("tab").and_then(Value::as_str) {
         Some("contributors") => AboutTab::Contributors,
         Some("models") => AboutTab::Models,
