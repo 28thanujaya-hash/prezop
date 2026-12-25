@@ -130,7 +130,7 @@ Home|Change Case
 Home|Character Spacing
 Home|Clear All Formatting
 Home|Columns
-Home|Convert to SmartArt
+Home|Convert to Diagram
 Home|Copy
 Home|Cut
 Home|Decrease Font Size
@@ -158,7 +158,7 @@ Home|New Slide
 Home|New Slide options
 Home|Numbering
 Home|Numbering options
-Home|Office Clipboard…
+Home|Clipboard Pane…
 Home|Paragraph...
 Home|Paste
 Home|Paste options
@@ -193,7 +193,7 @@ Insert|Cameo
 Insert|Chart
 Insert|Comment
 Insert|Date & Time
-Insert|SmartArt
+Insert|Diagram
 Insert|Equation
 Insert|Header & Footer
 Insert|Icons
@@ -212,7 +212,7 @@ Insert|Symbol
 Insert|Table
 Insert|Text Box
 Insert|Video
-Insert|WordArt
+Insert|Text Art
 Insert|Zoom
 Layout|Align
 Layout|Align Bottom
@@ -384,7 +384,7 @@ SmartArt Design|Bring Forward options
 SmartArt Design|Change Colors
 SmartArt Design|Convert
 SmartArt Design|Demote
-SmartArt Design|SmartArt Styles
+SmartArt Design|Diagram Styles
 SmartArt Design|Group
 SmartArt Design|Group options
 SmartArt Design|Insert Picture

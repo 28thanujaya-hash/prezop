@@ -370,12 +370,12 @@ fn paragraph(app: &mut SlideApp, ui: &mut Ui) {
                 }
             });
             let diagram = IconButton::new(Icon::SmartArt.id())
-                .label(Word::plain(tl!("Convert to SmartArt")))
+                .label(Word::plain(tl!("Convert to Diagram")))
                 .popup(PopupKind::Menu)
                 .popup_mark(PopupMark::Menu)
                 .enabled(commands::resolve(ui.ctx(), "smartArt.fromText").enabled)
                 .show(ui);
-            Menu::new(Word::plain(tl!("Convert to SmartArt"))).opened_by(&diagram.response, Trigger::Click).show(ui, |ui, cx| {
+            Menu::new(Word::plain(tl!("Convert to Diagram"))).opened_by(&diagram.response, Trigger::Click).show(ui, |ui, cx| {
                 let pick = LayoutPick { cmd: "smartArt.fromText", extra: json!({}), current: "", style: "", colors: "", nodes: None };
                 smartart_gallery(app, ui, cx, pick);
             });

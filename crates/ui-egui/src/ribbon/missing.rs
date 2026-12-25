@@ -40,7 +40,7 @@ pub(super) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         design_suggestions(ui);
     });
     row.group(RibbonGroup::new("home.voice", "Voice", Icon::Record.id().into()), |ui| {
-        run(ui, "Office Clipboard…", Icon::Paste, "view.pane", json!({"pane": "clipboard"}));
+        run(ui, "Clipboard Pane…", Icon::Paste, "view.pane", json!({"pane": "clipboard"}));
         let why = if deckcraft_engine::dictation::AVAILABLE { "Click in a text box first" } else { "Dictate uses the speech recognition of Windows" };
         ToggleButton::command("tools.dictate")
             .icon(Icon::Record.id())
@@ -322,7 +322,7 @@ pub(super) fn table_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         pen_menu(app, ui, "Pen Style", &[("Solid", "solid"), ("Dash", "dash"), ("Dot", "sysDot"), ("Dash Dot", "dashDot")], "dash");
         pen_menu(app, ui, "Pen Weight", &[("0.5 pt", "0.5"), ("1 pt", "1"), ("1.5 pt", "1.5"), ("2.25 pt", "2.25"), ("3 pt", "3")], "width");
     });
-    row.group(RibbonGroup::new("table.wordart", "WordArt Styles", Icon::TextEffects.id().into()), |ui| {
+    row.group(RibbonGroup::new("table.wordart", "Text Art Styles", Icon::TextEffects.id().into()), |ui| {
         text_fill(app, ui);
         text_effects(app, ui);
         format_text(app, ui);
@@ -494,7 +494,7 @@ pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     // The text of a chart (title, axes, legend and labels) has one colour.
     let text = |color: &str| json!({"textColor": color});
-    row.group(RibbonGroup::new("chart.wordart", "WordArt Styles", Icon::FontColor.id().into()), |ui| {
+    row.group(RibbonGroup::new("chart.wordart", "Text Art Styles", Icon::FontColor.id().into()), |ui| {
         menu(
             app,
             ui,

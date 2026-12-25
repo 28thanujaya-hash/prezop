@@ -301,7 +301,7 @@ pub fn builtin_font_schemes() -> Vec<FontScheme> {
         f("Humanist", "Merriweather", "Open Sans"),
         f("Friendly", "Poppins", "Nunito Sans"),
         f("Neutral", "Roboto", "Roboto"),
-        f("Office Compatible", "Carlito", "Carlito"),
+        f("Compatible", "Carlito", "Carlito"),
         f("Times / Arial", "Liberation Serif", "Liberation Sans"),
     ]
 }

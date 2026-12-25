@@ -102,7 +102,7 @@ fn contextual(app: &SlideApp) -> Vec<&'static str> {
 const DIAGRAM_TAB_ID: &str = "SmartArt Design";
 
 fn tab_label(id: &str) -> &str {
-    id
+    if id == DIAGRAM_TAB_ID { "Diagram Design" } else { id }
 }
 
 const TABS: [&str; 11] = ["Home", "Insert", "Draw", "Design", "Transitions", "Animations", "Slide Show", "Record", "Review", "View", "Help"];
@@ -357,7 +357,7 @@ mod feature_name_tests {
         h.run_steps(3);
         let response = reply.try_recv().expect("the tab request was answered");
         assert!(response["ok"].as_bool().unwrap_or(false), "{response}");
-        let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, "SmartArt Design");
+        let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, "Diagram Design");
         assert!(tab.accesskit_node().is_selected().unwrap_or(false), "the saved key must select the renamed tab");
         assert_eq!(h.state().ui.tab, saved, "display words must not replace the saved key");
     }

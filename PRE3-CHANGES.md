@@ -48,6 +48,14 @@ Only what the user sees; internal crate and module names stay DeckCraft so upstr
 
 The code of the first nine, all but Move Split, started from PreseW's. Commands: `edit.repeat`, `edit.clipboardItems`, `edit.pasteItem`, `tools.recordMacro`, `tools.macros`, `tools.runMacro`, `tools.dictate`, `insert.model3d`, `draw.lasso`, `draw.inkToMath`, `draw.inkToText`, `insert.object`, `object.file`, `review.showChanges`, `chart.textEffects`, and in the window `app.screenshot`, `app.insertModelDialog`, `app.insertObjectDialog`, `app.saveObjectFile`, `app.savePictureCopy`, `window.arrangeAll`, `window.cascade`, `view.moveSplit`.
 
+## 2026-12-25: own wording, names and colours
+
+Asked for by the owner, so nothing in the app reads or looks like it was taken from Microsoft. Every button stays where it was; command ids and saved file formats are unchanged.
+
+- Messages: the Accessibility Checker's all-clear and the Alt Text question are written in our own words.
+- Names: SmartArt is now Diagram, WordArt is now Text Art, Office Clipboard is now Clipboard Pane, and the "Office Compatible" fonts are now Compatible. The saved tab key `SmartArt Design` stays; it shows as Diagram Design.
+- The note for AI agents no longer calls the app a clone.
+
 ## Build
 
 `.github/workflows/pre3-windows.yml` builds the `.msi` and portable `.zip` on GitHub's Windows machine on every push to `pre3` (or by hand from the Actions tab) and puts them on the "PrezoP latest build" release. Upstream DeckCraft workflows and Dependabot are removed on this branch because they need the makers' own secrets.

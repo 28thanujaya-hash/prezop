@@ -123,7 +123,7 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         cmd!("insert.audio", "Audio from File…", ["Insert", "Media", "Audio"], None, "{path? | data: base64, name?, rect?}", has_slide, audio),
         cmd!("insert.video", "Video from File…", ["Insert", "Media", "Video"], None, "{path? | data: base64, name?, rect?}", has_slide, video),
-        cmd!("insert.wordArt", "Decorative Text", ["Insert", "Text"], None, "{text?, style?: 0..}", has_slide, word_art),
+        cmd!("insert.wordArt", "Text Art", ["Insert", "Text"], None, "{text?, style?: 0..}", has_slide, word_art),
         cmd!("insert.slideNumber", "Slide Number", ["Insert", "Text"], None, "{}", has_slide, slide_number),
         cmd!(
             "insert.dateTime",
@@ -175,7 +175,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(
             "chart.textEffects",
             "Chart Text Effects",
-            ["Format", "WordArt Styles"],
+            ["Format", "Text Art Styles"],
             None,
             "{shadow?: none|outer|bottom|center|{color, blur, dist, dir}, glow?: null|pt|{color, radius}, shadowProps?: {color?, transparency?: 0..1, blur?: pt, dist?: pt, dir?: deg}, glowProps?: {color?, transparency?, radius?: pt}, reset?: bool, id?} (at least one key) of the chart's title, axes, legend and labels",
             has_selection,
