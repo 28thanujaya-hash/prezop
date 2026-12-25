@@ -192,7 +192,13 @@ fn clear_recording(app: &mut SlideApp, ui: &mut egui::Ui, slide: usize) {
 
 /// A button that opens a page in the browser.
 fn link(app: &mut SlideApp, ui: &mut egui::Ui, label: &'static str, url: &str) {
-    if Button::new(tl!(label)).icon(Icon::Help.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
+    let icon = match label {
+        "Contact Support" => Icon::Support,
+        "Feedback" => Icon::Feedback,
+        "What's New" => Icon::WhatsNew,
+        _ => Icon::Help,
+    };
+    if Button::new(tl!(label)).icon(icon.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
         app.open_url(url);
     }
 }
@@ -451,7 +457,7 @@ pub(super) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app,
             ui,
             "Quick Layout",
-            Icon::ChartStyles,
+            Icon::ChartElements,
             &[
                 ("Title and legend", "chart.options", json!({"title": "Chart Title", "legend": "b", "dataLabels": false})),
                 ("Title and labels", "chart.options", json!({"title": "Chart Title", "dataLabels": true})),
@@ -462,7 +468,7 @@ pub(super) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app,
             ui,
             "Change Colors",
-            Icon::ChartStyles,
+            Icon::Palette,
             &[("Colorful", "chart.options", json!({"palette": "colorful"})), ("Monochrome", "chart.options", json!({"palette": "monochrome"}))],
         );
         menu(
@@ -481,14 +487,14 @@ pub(super) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("chart.dataExtra", "Data", Icon::EditData.id().into()), |ui| {
         run(ui, "Switch Row/Column", Icon::SwitchRowCol, "chart.data", json!({"swap": true}));
         run(ui, "Select Data…", Icon::EditData, "app.dialog", json!({"id": "chartData"}));
-        run(ui, "Refresh Data", Icon::EditData, "chart.data", json!({"refresh": true}));
+        run(ui, "Refresh Data", Icon::Loop, "chart.data", json!({"refresh": true}));
     });
 }
 
 pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     row.group(RibbonGroup::new("chart.selection", "Current Selection", Icon::FormatBackground.id().into()), |ui| {
         run(ui, "Format Object…", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
-        run(ui, "Format Selection", Icon::FormatBackground, "view.pane", json!({"pane": "format"}));
+        run(ui, "Format Selection", Icon::Settings, "view.pane", json!({"pane": "format"}));
         run(ui, "Reset to Match Style", Icon::ChartStyles, "chart.series", json!({"series": null, "fill": null, "line": null}));
         run(ui, "Selection Pane…", Icon::SelectionPane, "view.pane", json!({"pane": "selection"}));
     });
@@ -513,7 +519,7 @@ pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             app,
             ui,
             "Text Styles",
-            Icon::TextEffects,
+            Icon::WordArt,
             &[
                 ("Fill - Dark", "chart.options", text("#1F4E79")),
                 ("Fill - Accent", "chart.options", text("accent1")),
@@ -538,7 +544,7 @@ pub(super) fn chart_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 ("Glow, 18 pt", FX, json!({"glow": 18})),
             ],
         );
-        run(ui, "Format Text Effects…", Icon::TextEffects, "view.pane", json!({"pane": "textEffects"}));
+        run(ui, "Format Text Effects…", Icon::Settings, "view.pane", json!({"pane": "textEffects"}));
     });
     row.group(RibbonGroup::new("chart.shapes", "Insert Shapes", Icon::Shapes.id().into()), |ui| {
         let opener = Button::new(tl!("Shapes"))
@@ -756,7 +762,7 @@ fn text_effects(app: &mut SlideApp, ui: &mut egui::Ui) {
 }
 
 fn format_text(app: &mut SlideApp, ui: &mut egui::Ui) {
-    if Button::new(tl!("Format Text Effects…")).icon(Icon::TextEffects.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
+    if Button::new(tl!("Format Text Effects…")).icon(Icon::Settings.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
         app.ui.format_tab = "text".into();
         let _ = app.run("view.pane", json!({"pane": "format"}));
     }
@@ -770,14 +776,17 @@ fn unbuilt(tab: &str) -> &'static [(&'static str, Icon)] {
         "Slide Show" => &[
             ("Record", Icon::Record),
             ("Always Use Subtitles", Icon::Subtitles),
-            ("Subtitle Settings", Icon::Subtitles),
+            ("Subtitle Settings", Icon::Settings),
             ("Keep Slides Updated", Icon::SetUpShow),
             ("Rehearse with Coach", Icon::Coach),
         ],
-        "Record" => {
-            &[("Cameo", Icon::Cameo), ("Screen Recording", Icon::ScreenRecording), ("Export to Video", Icon::Export), ("Reset to Cameo", Icon::Cameo)]
-        }
-        "Help" => &[("Show Training", Icon::Help), ("Get PowerPoint Mobile App", Icon::Help)],
+        "Record" => &[
+            ("Cameo", Icon::Cameo),
+            ("Screen Recording", Icon::ScreenRecording),
+            ("Export to Video", Icon::Export),
+            ("Reset to Cameo", Icon::ResetPicture),
+        ],
+        "Help" => &[("Show Training", Icon::Training), ("Get Mobile App", Icon::Mobile)],
         _ => &[],
     }
 }

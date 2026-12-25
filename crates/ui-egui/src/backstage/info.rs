@@ -223,9 +223,6 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
             if task_row(ui, Icon::Help, "Credits", "Credits", "The people and models who built PrezoP.", true) {
                 let _ = app.run("app.about", json!({}));
             }
-            if !app.hide_about_community_link {
-                Link::new(tl!("Join our community on Discord")).url(deckcraft_engine::links::DISCORD).show(ui);
-            }
             Link::new(tl!("Source on GitHub")).url(deckcraft_engine::links::GITHUB).show(ui);
         });
         Stack::new().sizing(Sizing::Content).show(ui, |ui, _| {

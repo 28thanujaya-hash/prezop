@@ -129,17 +129,12 @@ fn every_page_renders() {
 }
 
 #[test]
-fn the_embedded_about_page_hides_only_the_community_link() {
-    for hidden in [false, true] {
-        let mut h = new_app();
-        if hidden {
-            h.state_mut().hide_about_community_link();
-        }
-        h.state_mut().run("app.backstage", json!({"page": Page::About.id()})).unwrap();
+fn no_file_page_invites_to_the_original_makers() {
+    let mut h = new_app();
+    for page in [Page::Home, Page::About] {
+        h.state_mut().run("app.backstage", json!({"page": page.id()})).unwrap();
         h.run_steps(3);
-        let view = h.get_by_role_and_label(Role::Group, "File view");
-        assert_eq!(view.query_by_label("Join our community on Discord").is_none(), hidden);
-        assert!(view.query_by_label("Source on GitHub").is_some());
+        assert!(h.query_all_by_label_contains("Discord").next().is_none(), "{}", page.label());
     }
 }
 

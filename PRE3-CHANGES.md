@@ -50,11 +50,15 @@ The code of the first nine, all but Move Split, started from PreseW's. Commands:
 
 ## 2026-12-25: own wording, names and colours
 
-Asked for by the owner, so nothing in the app reads or looks like it was taken from Microsoft. Every button stays where it was; command ids and saved file formats are unchanged.
+Asked for by the owner, so nothing in the app reads or looks like it was taken from Microsoft. Every button stays where it was, except the ones that led to the original makers' community (below); command ids and saved file formats are unchanged.
 
 - Messages: the Accessibility Checker's all-clear and the Alt Text question are written in our own words.
 - Names: SmartArt is now Diagram, WordArt is now Text Art, Office Clipboard is now Clipboard Pane, and the "Office Compatible" fonts are now Compatible. The saved tab key `SmartArt Design` stays; it shows as Diagram Design.
 - The note for AI agents no longer calls the app a clone.
+- Makers' links: the Discord links on the File Home page, the About page and the About window, and the link to the makers' website in About, are gone. The credits, licences and source link in About stay. The `?embedded` web option only hid the Discord link, so it is gone too.
+- Check for Updates no longer asks the original makers' service, which would have offered their app. It says that new versions are installed by hand.
+- Icons: the five Help buttons that shared the question mark have their own, drawn by us. Quick Layout, Change Colors, Refresh Data, Format Selection, Text Styles, Format Text Effects, Subtitle Settings, Reset to Cameo and Convert no longer repeat their neighbour's icon.
+- "Get PowerPoint Mobile App" is now "Get Mobile App".
 
 ## Build
 

@@ -114,7 +114,7 @@ Handout Master|Page Number
 Handout Master|Slides Per Page: 6
 Help|Contact Support
 Help|Feedback
-Help|Get PowerPoint Mobile App
+Help|Get Mobile App
 Help|Show Training
 Help|What's New
 Home|Add-ins

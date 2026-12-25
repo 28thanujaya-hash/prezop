@@ -91,7 +91,7 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             smartart_gallery(app, ui, cx, pick);
         });
         let opener = Button::new(tl!("Convert"))
-            .icon(Icon::Layout.id())
+            .icon(Icon::ConvertSmartArt.id())
             .trailing_icon(DisclosureGlyph::menu_button())
             .enabled(menu_enabled(ui, "smartArt.toText"))
             .show(ui);

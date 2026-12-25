@@ -28,12 +28,18 @@ pub(crate) struct Runtime {
 impl Default for Runtime {
     fn default() -> Self {
         Self {
-            updater: Updater::new(&crate::UPDATE_APP, VERSION),
+            updater: Updater::new(&crate::UPDATE_APP, VERSION).with_source(no_online_check()),
             enabled: false,
             check_requested: false,
             stable_services: crate::os_window::stable_services_allowed(),
         }
     }
+}
+
+/// PrezoP has no update service. The built-in check would ask the original DeckCraft's makers and offer
+/// their app, so a check only says how new versions arrive.
+fn no_online_check() -> updater::CheckSource {
+    std::sync::Arc::new(|| Err(tl!("PrezoP doesn't look for updates online. New versions are installed by hand.").to_string().into()))
 }
 
 pub(crate) fn enable(app: &mut SlideApp) {
