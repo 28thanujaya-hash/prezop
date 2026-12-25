@@ -58,7 +58,7 @@ fn theme_tiles(query: &str, limit: usize, blank: bool) -> Vec<NewTile> {
             key: NewChoice::Sample,
             label: tl!("Sample deck: Northern Lights").into(),
             detail: String::new(),
-            theme: themes.into_iter().find(|theme| theme.name == "DeckCraft"),
+            theme: themes.into_iter().find(|theme| theme.name == "PrezoP"),
         });
     }
     tiles
@@ -231,7 +231,7 @@ pub(super) fn home(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
     if app.ui.recent.len() > 8 && clicked(&Link::new(tl!("More presentations")).show(ui)) {
         out.page = Some(Page::Open);
     }
-    let _ = Link::new(tl!("Join the ArtCraft community on Discord")).url(deckcraft_engine::links::DISCORD).show(ui);
+    let _ = Link::new(tl!("Join the community on Discord")).url(deckcraft_engine::links::DISCORD).show(ui);
 }
 
 /// A blank presentation, every matching theme and the starter templates.

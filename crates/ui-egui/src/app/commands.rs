@@ -76,7 +76,7 @@ impl SlideApp {
                 };
                 self.set_status(message.to_string());
             }
-            Err(e) => self.set_status(e.clone()),
+            Err(e) => self.set_status(plain_error(e)),
         }
         self.drain_requests();
         if let Some(d) = self.session.active()
@@ -114,10 +114,18 @@ impl SlideApp {
                 self.ui.handout_per_page = n as u8;
                 return Ok(json!({"n": n}));
             }
-            "view.normal" => self.ui.view = ViewMode::Normal,
-            "view.outline" => self.ui.view = ViewMode::Outline,
-            "view.sorter" => self.ui.view = ViewMode::Sorter,
-            "view.notesPage" => self.ui.view = ViewMode::NotesPage,
+            // A presentation view leaves Slide, Handout or Notes Master first, as PowerPoint's View buttons do.
+            "view.normal" | "view.outline" | "view.sorter" | "view.notesPage" => {
+                if self.session.active().is_some_and(|d| d.selection.target != deckcraft_engine::Target::Slides) {
+                    let _ = self.session.execute("view.closeMaster", &json!({}));
+                }
+                self.ui.view = match id {
+                    "view.outline" => ViewMode::Outline,
+                    "view.sorter" => ViewMode::Sorter,
+                    "view.notesPage" => ViewMode::NotesPage,
+                    _ => ViewMode::Normal,
+                };
+            }
             "view.reading" => self.start_show(self.session.active().map(|d| d.selection.slide).unwrap_or(0), true),
             "view.notes" => self.ui.notes = self.flag(p, self.ui.notes),
             "view.ruler" => self.ui.ruler = self.flag(p, self.ui.ruler),
@@ -557,4 +565,39 @@ fn ink_strokes(app: &SlideApp) -> usize {
             .sum()
     }
     app.session.doc().map(|doc| walk(doc.shapes())).unwrap_or(0)
+}
+
+/// A command's error as a sentence for the status bar: without the command's inner name, starting with a
+/// capital and ending with a full stop ("invalid parameters for `x`: no background found" reads
+/// "No background found.").
+pub(crate) fn plain_error(error: &str) -> String {
+    let mut text = error.trim();
+    if let Some(rest) = text.strip_prefix("invalid parameters for `")
+        && let Some((_, reason)) = rest.split_once("`: ")
+    {
+        text = reason.trim();
+    } else if text.starts_with("command `")
+        && let Some((_, reason)) = text.split_once(": ")
+    {
+        text = reason.trim();
+    }
+    let mut chars = text.chars();
+    let mut out: String = chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default();
+    if !out.is_empty() && !out.ends_with(['.', '!', '?']) {
+        out.push('.');
+    }
+    out
+}
+
+#[cfg(test)]
+mod plain_error_tests {
+    #[test]
+    fn a_command_error_reads_as_a_sentence() {
+        assert_eq!(
+            super::plain_error("invalid parameters for `picture.removeBackground`: no background found: select a picture whose edges show its background"),
+            "No background found: select a picture whose edges show its background."
+        );
+        assert_eq!(super::plain_error("command `edit.undo` is not available right now: nothing to undo"), "Nothing to undo.");
+        assert_eq!(super::plain_error("The save was cancelled"), "The save was cancelled.");
+    }
 }

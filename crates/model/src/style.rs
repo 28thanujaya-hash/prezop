@@ -549,12 +549,13 @@ pub struct ShapeStyle {
 }
 
 impl ShapeStyle {
-    /// The default for newly drawn shapes: accent 1 fill, darker accent 1 outline, light text.
+    /// The default for newly drawn shapes: accent 1 fill, darker accent 1 outline, light text, and the theme's
+    /// first effect (none in the PrezoP theme), so Design › Effects shows on the shapes drawn.
     pub fn accent(slot: SchemeSlot) -> Self {
         ShapeStyle {
             line_ref: (2, ColorRef::scheme(slot).with(ColorTransform::Shade(50000))),
             fill_ref: (1, ColorRef::scheme(slot)),
-            effect_ref: (0, ColorRef::scheme(slot)),
+            effect_ref: (1, ColorRef::scheme(slot)),
             font_ref: ("minor".into(), Some(ColorRef::scheme(SchemeSlot::Lt1))),
         }
     }

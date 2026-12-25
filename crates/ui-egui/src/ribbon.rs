@@ -1,6 +1,6 @@
 //! Title bar, ribbon tabs and the ribbon card with every tab's groups.
 
-use craft::menu::ribbon::{RibbonBody, RibbonFit, RibbonLook};
+use craft::menu::ribbon::{RibbonBody, RibbonFit, RibbonGroup, RibbonLook};
 use craft::menu::{Ribbon, RibbonMenuRequest, RibbonTab};
 use craft::ui::contract::{Bind, BodyCx, Show as _};
 use craft::ui::menu::MenuItem;
@@ -234,6 +234,11 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
             }
             if let TabKey::Tab(id) = key {
                 missing::not_built_yet(row, id);
+                // The scrolling row draws only whole groups, and scrolled to its end it stops a fraction of a
+                // point short of the last group's edge, so that group was never drawn on a narrow screen (Add
+                // Animation, Timing, Video and Audio on a 1366-wide laptop, 25 Dec 2026). An empty end group takes
+                // that fraction, and the real last group stands wholly in view.
+                row.group(RibbonGroup::new("row-end", "", Icon::Preview.id().into()), |_| {});
             }
         });
     if collapsed != app.ui.ribbon_collapsed {

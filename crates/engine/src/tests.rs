@@ -5943,8 +5943,8 @@ fn autocorrect_options_as_you_type() {
     s.execute("text.autocorrect", &json!({"sentenceCaps": false, "days": false})).unwrap();
     assert_eq!(typed(&mut s, "hello monday "), "hello monday ");
     // Your own entries, and deleting a built-in one.
-    s.execute("text.autocorrect", &json!({"add": ["dc", "DeckCraft"], "remove": "teh"})).unwrap();
-    assert_eq!(typed(&mut s, "dc teh "), "DeckCraft teh ");
+    s.execute("text.autocorrect", &json!({"add": ["dc", "PrezoP"], "remove": "teh"})).unwrap();
+    assert_eq!(typed(&mut s, "dc teh "), "PrezoP teh ");
     let v = s.execute("text.autocorrect", &json!({})).unwrap();
     let entries = v["entries"].as_array().unwrap();
     assert!(entries.iter().any(|e| e[0] == "dc"));

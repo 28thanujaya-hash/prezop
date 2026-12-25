@@ -289,6 +289,7 @@ impl Session {
             }
             ToolKind::Ink { mode, .. } => {
                 if mode == "eraser" {
+                    self.tool.drag = Some(Drag::Erase);
                     return self.erase_at(p, tol);
                 }
                 let sample = self.ink_sample(p);

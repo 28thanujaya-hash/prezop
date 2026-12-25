@@ -22,7 +22,7 @@ fn two_rects() -> (Vec<Op>, Rect) {
 #[test]
 fn standalone_emf_and_wmf_files_insert_as_pictures_and_save_as_metafile_parts() {
     let (ops, region) = two_rects();
-    let emf = emf(&ops, region, "DeckCraft", "two rects").expect("EMF");
+    let emf = emf(&ops, region, "PrezoP", "two rects").expect("EMF");
     let wmf = wmf(&ops, region).expect("WMF").bytes;
     for (name, bytes, ext) in [("source.emf", emf, "emf"), ("source.wmf", wmf, "wmf")] {
         let mut s = Session::with_new();
@@ -64,7 +64,7 @@ fn standalone_emf_and_wmf_files_insert_as_pictures_and_save_as_metafile_parts() 
 #[test]
 fn a_metafile_inserted_without_a_rect_takes_its_own_frame_size() {
     let (ops, region) = two_rects();
-    let emf = emf(&ops, region, "DeckCraft", "two rects").expect("EMF");
+    let emf = emf(&ops, region, "PrezoP", "two rects").expect("EMF");
     let wmf = wmf(&ops, region).expect("WMF").bytes;
     for (name, bytes) in [("source.emf", emf), ("source.wmf", wmf)] {
         let mut s = Session::with_new();
@@ -112,7 +112,7 @@ fn a_plain_wmf_without_a_frame_keeps_the_fallback_size() {
 #[test]
 fn a_photo_album_lays_out_a_metafile_with_its_own_aspect() {
     let (ops, region) = two_rects();
-    let emf = emf(&ops, region, "DeckCraft", "two rects").expect("EMF");
+    let emf = emf(&ops, region, "PrezoP", "two rects").expect("EMF");
     let wmf = wmf(&ops, region).expect("WMF").bytes;
     for (name, bytes) in [("wide.emf", emf), ("wide.wmf", wmf)] {
         let mut s = Session::with_new();

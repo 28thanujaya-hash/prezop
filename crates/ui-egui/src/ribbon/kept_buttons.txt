@@ -44,10 +44,10 @@ Chart Design|Switch Row/Column
 Design|Background Styles
 Design|Browse for Themes…
 Design|Colors
-Design|DeckCraft
-Design|DeckCraft 2
-Design|DeckCraft 3
-Design|DeckCraft 4
+Design|PrezoP
+Design|PrezoP 2
+Design|PrezoP 3
+Design|PrezoP 4
 Design|Design Ideas
 Design|Design Suggestions
 Design|Effects

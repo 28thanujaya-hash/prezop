@@ -23,7 +23,7 @@ use craft_deckcraft_format::{Member, Package, media_entry};
 
 /// Serialize a presentation.
 pub fn save(p: &Presentation) -> Result<Vec<u8>> {
-    save_as(p, &format!("DeckCraft {}", env!("CARGO_PKG_VERSION")))
+    save_as(p, &format!("PrezoP {}", env!("CARGO_PKG_VERSION")))
 }
 
 /// [`save`] naming `generator` in the manifest.
