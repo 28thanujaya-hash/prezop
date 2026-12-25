@@ -50,7 +50,7 @@ The code of the first nine, all but Move Split, started from PreseW's. Commands:
 
 ## 2026-12-25: own wording, names and colours
 
-Asked for by the owner, so nothing in the app reads or looks like it was taken from Microsoft. Every button stays where it was, except the ones that led to the original makers' community (below); command ids and saved file formats are unchanged.
+The app uses its own wording, names and colours. Every button stays where it was, except the ones that led to the original makers' community (below); command ids and saved file formats are unchanged.
 
 - Messages: the Accessibility Checker's all-clear and the Alt Text question are written in our own words.
 - Names: SmartArt is now Diagram, WordArt is now Text Art, Office Clipboard is now Clipboard Pane, and the "Office Compatible" fonts are now Compatible. The saved tab key `SmartArt Design` stays; it shows as Diagram Design.
